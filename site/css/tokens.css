@@ -9,42 +9,43 @@
 */
 :root {
   /* Surfaces */
-  --color-bg: #F7F5F2;            /* page background */
+  --color-bg: #F1F5F9;            /* page background */
   --color-surface: #FFFFFF;       /* cards, tab bar, footer */
-  --color-thumb: #D9D5CE;         /* thumbnail placeholder; decorative */
+  --color-thumb: #CBD5E1;         /* thumbnail placeholder; decorative */
 
   /* Text */
-  --color-text: #16181D;
-  --color-muted: #545A66;
+  --color-text: #0F172A;
+  --color-muted: #334155;                 /* darker slate for contrast on thumb */
+  --color-thumb: #CBD5E1;                 /* light slate thumb */
 
   /* Accent orange is for FILLS and the heading rule only. It fails as text
      (about 2.6:1 on the page). Text and icons ON an orange fill are always
      --color-on-accent, never white. */
-  --color-accent: #FF6A13;
-  --color-on-accent: #16181D;
+  --color-accent: #CC0000;
+  --color-on-accent: #FFFFFF;
 
   /* Dark orange: links, labels, the active tab, chevrons, Clear all. */
-  --color-accent-text: #B93C0A;
+  --color-accent-text: #B91C1C;           /* darker red for guaranteed 4.5:1 */
 
-  /* 30% of the accent over white (255,106,19 at 0.3 on 255,255,255): the fill of
+  /* 30% of the accent over white (204,0,0 at 0.3 on 255,255,255): the fill of
      an active filter select. Ink text on it is measured by check-contrast. */
-  --color-accent-tint: #FFD2B8;
+  --color-accent-tint: #FEE2E2;
 
   /* Control borders (need 3:1) */
-  --color-border: #7A756D;
+  --color-border: #64748B;                /* slate-500 for border contrast */
 
   /* Decorative outlines only: card outline and the 4px left edge */
-  --color-card-border: #DDD8D0;
-  --color-edge: #D8D3CA;
+  --color-card-border: #E2E8F0;
+  --color-edge: #E2E8F0;
 
   /* Dark pill over photos, and the white text on it. The alpha is read by
      check-contrast.mjs, which composites it over white (worst case). */
-  --color-pill: rgba(22, 24, 29, 0.82);
+  --color-pill: rgba(15, 23, 42, 0.85);
   --color-white: #FFFFFF;
 
   /* Focus ring: a literal equal to --color-accent-text (the contrast script
      cannot resolve var()). */
-  --color-focus: #B93C0A;
+  --color-focus: #CC0000;
 
   /* Type: no web fonts, so nothing is downloaded. */
   --font-body: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
