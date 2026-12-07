@@ -127,7 +127,7 @@ const PROBE = {
 };
 
 const NOT_FOUND = ['#/nope', '#/week', '#/drills/nope', '#/skills/nope', '#/positions/nope', '#/about'];
-const expectedTab = (hash) => (NOT_FOUND.includes(hash) ? null : hash.startsWith('#/positions') ? 'positions' : 'drills');
+const expectedTab = (hash) => (NOT_FOUND.includes(hash) ? null : hash === '#/positions/plays' ? 'plays' : hash.startsWith('#/positions') ? 'positions' : 'drills');
 
 async function setFilters(page, { skill, level, setup }) {
   if (skill !== undefined) await page.selectOption('#f-skill', skill);
@@ -161,7 +161,7 @@ const cards = (page) => page.locator('#find-list a.dcard').count();
   }
 
   const ROUTES = ['#/', '#/skills', ...GROUPS.map((g) => `#/skills/${g}`), ...DRILLS.map((d) => `#/drills/${d}`),
-    '#/positions', ...POS.map((p) => `#/positions/${p}`), '#/positions/zone', ...NOT_FOUND];
+    '#/positions', ...POS.map((p) => `#/positions/${p}`), '#/positions/zone', '#/positions/plays', ...NOT_FOUND];
   const isFind = (h) => h === '#/' || h === '#/skills' || (h.startsWith('#/skills/') && GROUPS.includes(h.slice(9)));
 
   // ---- Per-route checks at 390 and 320 (fresh context per route and width)
@@ -200,7 +200,7 @@ const cards = (page) => page.locator('#find-list a.dcard').count();
       ok(sameFail.length === 0, `AC19 ${tag}: 0 failed same-origin requests (${sameFail.join(',')})`);
       ok(s.errors.length === 0, `${tag}: no page errors (${s.errors.join(';')})`);
       const t = await page.evaluate(PROBE.tabs);
-      ok(JSON.stringify(t.labels) === JSON.stringify(['Drills', 'Positions']), `AC24 ${tag}: tabs are Drills, Positions (${t.labels})`);
+      ok(JSON.stringify(t.labels) === JSON.stringify(['Drills', 'Positions', 'Plays']), `AC24 ${tag}: tabs are Drills, Positions, Plays (${t.labels})`);
       const want = expectedTab(hash);
       ok(JSON.stringify(t.current.map((c) => c.tab)) === JSON.stringify(want ? [want] : []), `AC24 ${tag}: current tab is ${want} (${t.current.map((c) => c.tab)})`);
       if (width === 390) {
@@ -834,6 +834,26 @@ const cards = (page) => page.locator('#find-list a.dcard').count();
     ok(r.skills.length === 6 && GROUPS.every((g, i) => r.skills[i].href === `#/skills/${g}` && r.skills[i].icon && r.skills[i].txt === `${CONTENT.skillNames[i]} 3 drills`), `AC19 ${p}: All six skills as single-row cards (${JSON.stringify(r.skills.map((x) => x.txt))})`);
     ok(r.rules.every((w) => w === '3px'), `AC21 ${p}: list h2s carry the rule (${r.rules})`);
     ok(await page.evaluate(() => [...document.querySelectorAll('.dcard--row .dmeta')].every((e) => /Beginner|Intermediate|Advanced/.test(e.textContent))), `AC17 ${p}: every compact card has the level word`);
+    await s.context.close();
+  }
+  {
+    const s = await fresh(browser);
+    const { page } = s;
+    await open(page, '#/positions/point-guard');
+    await page.click('a[href="#/positions/plays"]');
+    await page.waitForSelector('#play-a');
+    const result = await page.evaluate(() => ({
+      title: document.querySelector('h1').textContent,
+      tab: document.querySelector('[data-tab][aria-current="page"]').dataset.tab,
+      modules: ['play-a', 'play-b', 'play-c'].map((id) => document.getElementById(id)?.querySelectorAll('.play-card').length),
+      rulebook: [...document.querySelectorAll('.play-source a')].some((a) => a.href.includes('BNSW-Basketball-Rules-for-Beginners.pdf')),
+      coachNote: document.querySelector('.play-note')?.textContent.includes('Coach first'),
+      candidateLinks: [...document.querySelectorAll('.play-card__video a')].map((a) => ({ href: a.href, rel: a.rel, note: a.parentElement.textContent.includes('Marked watched by the family') }))
+    }));
+    ok(result.title === 'Point guard playbook' && result.tab === 'plays', 'Point guard playbook route keeps Plays current');
+    ok(JSON.stringify(result.modules) === JSON.stringify([3, 3, 3]), `Playbook has all three A, B and C modules (${result.modules})`);
+    ok(result.rulebook && result.coachNote, 'Playbook cites the supplied rules and labels actions coach-approved');
+    ok(result.candidateLinks.length === 3 && result.candidateLinks.every((a) => a.rel.includes('noopener') && a.note), 'Three external videos are marked watched by the family; coach approval is still required for game use');
     await s.context.close();
   }
   {

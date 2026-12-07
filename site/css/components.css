@@ -190,6 +190,25 @@
 .bullets { margin: 0 0 var(--space-3) var(--space-5); }
 .bullets li { margin-bottom: var(--space-1); }
 
+/* --- Point-guard playbook -------------------------------------------------- */
+.play-note { margin-bottom: var(--space-4); }
+.play-note p + p { margin-top: var(--space-2); }
+.play-card {
+  padding: 14px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-card-border);
+  border-left: 4px solid var(--color-edge);
+  border-radius: var(--radius);
+}
+.play-card h3 { margin-bottom: var(--space-2); font-size: var(--text-card); line-height: 1.25; }
+.play-card p { margin: 0 0 var(--space-2); }
+.play-card p:last-child { margin-bottom: 0; }
+.play-card__read { padding: 8px 10px; background: var(--color-bg); border-radius: 8px; }
+.play-card__cue { font-weight: 700; }
+.play-card__video { padding-top: var(--space-2); border-top: 1px solid var(--color-card-border); font-size: var(--text-small); }
+.play-card__video span { display: block; margin-top: 2px; color: var(--color-muted); }
+.play-source { margin-top: var(--space-3); font-size: var(--text-small); color: var(--color-muted); }
+
 /* --- Find: three selects, result line, empty state ------------- */
 /* One row from 360px: the three selects share the width in proportion to their
    longest option, so no chosen value is ever cut off. Below 360px Skill takes

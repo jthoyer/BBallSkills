@@ -18,9 +18,12 @@ Hash routing, so deep links work on GitHub Pages. All paths in `site/` are relat
 | `#/positions` | Positions: Guards, Wings, Bigs, and Zone defence |
 | `#/positions/:slug` | "Playing (position)? Start here", its drills, all six skills |
 | `#/positions/zone` | The 2-3 zone (reserved word: it is matched before `:slug`) |
+| `#/positions/plays` | Point-guard playbook: core actions, half-court teamwork and advantage reads; also available from the Plays bottom tab |
 | anything else | Not found (the URL is kept) |
 
 There is no About page. `#/about` shows Not found, like any unknown route. Filters live in memory only: a reload resets them, and nothing is written to the URL, storage or a cookie.
+
+The point-guard playbook is linked from the Point guard position page. Its A, B and C modules are learning examples, not a team playbook; players should use only actions their coach teaches. The three YouTube videos in A are marked watched by the family; coach approval is still needed before using an action in a team game. The rules note links the supplied Basketball NSW beginner guide and flags that competition variations may apply.
 
 ## Run it locally
 

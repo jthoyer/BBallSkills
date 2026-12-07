@@ -17,6 +17,7 @@
 import { findView } from './views/skills.js';
 import { drillView } from './views/drill.js';
 import { positionsView, positionView, zoneView } from './views/positions.js';
+import { playsView } from './views/plays.js';
 import { notFoundView } from './views/notFound.js';
 
 const SITE_NAME = 'BBallSkills';
@@ -69,6 +70,10 @@ export function resolve(hash, origin = null) {
 
   if (section === 'positions' && parts.length === 1) return { ...positionsView(), tab: 'positions' };
   if (section === 'positions' && parts.length === 2) {
+    if (param === 'plays') {
+      const v = playsView();
+      return { ...v, tab: 'plays', origin: { href: '#/positions/plays', label: 'Point guard playbook', tab: 'plays' } };
+    }
     // 'zone' is reserved: it must be matched before the :slug lookup.
     if (param === 'zone') {
       return { ...zoneView(), tab: 'positions', origin: { href: '#/positions/zone', label: 'Zone defence', tab: 'positions' } };

@@ -65,7 +65,20 @@ export function positionView(slug) {
       <section class="group" aria-labelledby="pos-skills">
         <h2 class="rule rule--2" id="pos-skills">All six skills</h2>
         ${skillLinks(skills)}
-      </section>`
+      </section>
+      ${p.slug === 'point-guard' ? `
+        <section class="group" aria-labelledby="pg-playbook">
+          <h2 class="rule rule--2" id="pg-playbook">Game reads</h2>
+          <ul class="list list--tight">${scheduleCard({
+            href: '#/positions/plays',
+            name: 'Point guard playbook',
+            badge: icon('passing'),
+            badgeIsIcon: true,
+            left: 'Practice options',
+            right: 'A, B and C',
+            count: '3 modules'
+          })}</ul>
+        </section>` : ''}`
   };
 }
 
