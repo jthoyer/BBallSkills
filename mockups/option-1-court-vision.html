@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Option 1: Court Vision (Dark)</title>
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #16161d;
+    --surface-2: #1e1e28;
+    --accent: #ff6b35;
+    --accent-text: #ff8c5a;
+    --text: #f5f5f7;
+    --muted: #a0a0ab;
+    --border: #2a2a35;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font: 500 17px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    min-height: 100vh;
+    padding-bottom: 80px;
+  }
+  .app-bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 20px;
+    max-width: 480px;
+    margin: 0 auto;
+  }
+  .logo {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: var(--accent);
+    display: grid;
+    place-items: center;
+    font-size: 18px;
+  }
+  .app-title {
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  .app-title span { color: var(--accent); }
+  .page-head { padding: 0 20px; max-width: 480px; margin: 0 auto; }
+  .page-title {
+    font-size: 28px;
+    font-weight: 800;
+    text-align: center;
+    padding-bottom: 12px;
+    border-bottom: 3px solid var(--accent);
+    margin-bottom: 8px;
+  }
+  .page-lead {
+    text-align: center;
+    color: var(--muted);
+    font-size: 15px;
+    margin-bottom: 24px;
+  }
+  .filters {
+    display: flex;
+    gap: 8px;
+    padding: 0 20px;
+    max-width: 480px;
+    margin: 0 auto 20px;
+    flex-wrap: wrap;
+  }
+  .filter-btn {
+    padding: 8px 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .filter-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #0a0a0f;
+  }
+  .drill-list {
+    display: grid;
+    gap: 16px;
+    padding: 0 20px;
+    max-width: 480px;
+    margin: 0 auto;
+  }
+  .drill-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    text-decoration: none;
+    color: inherit;
+    display: block;
+  }
+  .thumb {
+    aspect-ratio: 16/9;
+    background: linear-gradient(135deg, #1e1e28 0%, #2a2a35 100%);
+    display: grid;
+    place-items: center;
+    position: relative;
+  }
+  .thumb::after {
+    content: "▶";
+    font-size: 32px;
+    color: var(--accent);
+    opacity: 0.6;
+  }
+  .pill {
+    position: absolute;
+    bottom: 10px;
+    left: 10px;
+    background: rgba(10,10,15,0.85);
+    color: var(--text);
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .dbody {
+    display: flex;
+    gap: 12px;
+    padding: 14px;
+    align-items: flex-start;
+  }
+  .ico {
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    background: var(--accent);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    font-size: 20px;
+  }
+  .dtitle {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .dmeta {
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .level-bars {
+    display: inline-flex;
+    gap: 2px;
+    align-items: flex-end;
+    height: 14px;
+    margin-left: 6px;
+  }
+  .level-bars i {
+    width: 4px;
+    border: 1px solid var(--accent);
+    display: block;
+  }
+  .level-bars i:nth-child(1) { height: 6px; }
+  .level-bars i:nth-child(2) { height: 10px; }
+  .level-bars i:nth-child(3) { height: 14px; }
+  .level-bars i.on { background: var(--accent); }
+  .tabbar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-around;
+    padding: 8px 0;
+    max-width: 480px;
+    margin: 0 auto;
+  }
+  .tab {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 8px 16px;
+  }
+  .tab.active { color: var(--accent); }
+  .tab-icon { font-size: 20px; }
+  .section-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent-text);
+    margin: 24px 20px 12px;
+    max-width: 480px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+</style>
+</head>
+<body>
+  <header class="app-bar">
+    <div class="logo">🏀</div>
+    <h1 class="app-title">BBall<span>Skills</span></h1>
+  </header>
+
+  <div class="page-head">
+    <h2 class="page-title">Find a drill</h2>
+    <p class="page-lead">18 drills for players aged 10–15</p>
+  </div>
+
+  <div class="filters">
+    <button class="filter-btn active">All skills</button>
+    <button class="filter-btn">Ball handling</button>
+    <button class="filter-btn">Shooting</button>
+    <button class="filter-btn">Beginner</button>
+  </div>
+
+  <span class="section-label">Ball handling</span>
+  <div class="drill-list">
+    <a href="#" class="drill-card">
+      <div class="thumb">
+        <span class="pill">1:23 · Beginner</span>
+      </div>
+      <div class="dbody">
+        <div class="ico">🏀</div>
+        <div>
+          <div class="dtitle">100 Dribble Drill</div>
+          <div class="dmeta">Just me · A hoop
+            <span class="level-bars"><i class="on"></i><i></i><i></i></span>
+          </div>
+        </div>
+      </div>
+    </a>
+    <a href="#" class="drill-card">
+      <div class="thumb">
+        <span class="pill">1:32 · Beginner</span>
+      </div>
+      <div class="dbody">
+        <div class="ico">🏀</div>
+        <div>
+          <div class="dtitle">Under-the-Leg Dribble</div>
+          <div class="dmeta">Just me · A hoop
+            <span class="level-bars"><i class="on"></i><i></i><i></i></span>
+          </div>
+        </div>
+      </div>
+    </a>
+  </div>
+
+  <span class="section-label">Shooting</span>
+  <div class="drill-list">
+    <a href="#" class="drill-card">
+      <div class="thumb">
+        <span class="pill">2:15 · Intermediate</span>
+      </div>
+      <div class="dbody">
+        <div class="ico">🎯</div>
+        <div>
+          <div class="dtitle">Form Shooting</div>
+          <div class="dmeta">Just me · A hoop
+            <span class="level-bars"><i class="on"></i><i class="on"></i><i></i></span>
+          </div>
+        </div>
+      </div>
+    </a>
+  </div>
+
+  <nav class="tabbar">
+    <a href="#" class="tab active">
+      <span class="tab-icon">📋</span>
+      <span>Drills</span>
+    </a>
+    <a href="#" class="tab">
+      <span class="tab-icon">👤</span>
+      <span>Positions</span>
+    </a>
+    <a href="#" class="tab">
+      <span class="tab-icon">📐</span>
+      <span>Plays</span>
+    </a>
+  </nav>
+</body>
+</html>
