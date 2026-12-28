@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BBallSkills — Design Mockups</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: #1a1a1a;
+    color: #fff;
+    padding: 40px 20px;
+  }
+  .header {
+    text-align: center;
+    margin-bottom: 48px;
+  }
+  .header h1 {
+    font-size: 36px;
+    margin-bottom: 12px;
+  }
+  .header p {
+    color: #888;
+    font-size: 16px;
+  }
+  .section-title {
+    text-align: center;
+    font-size: 24px;
+    font-weight: 700;
+    margin: 48px 0 24px;
+    color: #fff;
+  }
+  .compare-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    gap: 32px;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+  .mockup-column {
+    background: #2a2a2a;
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .mockup-label {
+    padding: 18px 20px;
+    font-size: 18px;
+    font-weight: 700;
+    text-align: center;
+    border-bottom: 1px solid #3a3a3a;
+  }
+  .mockup-label.option1 { color: #ff6b35; background: rgba(255,107,53,0.1); }
+  .mockup-label.option2 { color: #4a7cff; background: rgba(26,92,255,0.1); }
+  .mockup-label.option3 { color: #4caf50; background: rgba(45,125,50,0.1); }
+  .mockup-frame {
+    padding: 16px;
+    background: #1a1a1a;
+  }
+  .mockup-frame iframe {
+    width: 100%;
+    height: 500px;
+    border: none;
+    border-radius: 8px;
+    background: white;
+  }
+  .link-row {
+    text-align: center;
+    margin: 48px 0;
+  }
+  .link-row a {
+    display: inline-block;
+    padding: 14px 28px;
+    margin: 0 8px 12px;
+    background: #3a3a3a;
+    color: #fff;
+    text-decoration: none;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 15px;
+  }
+  .link-row a:hover { background: #4a4a4a; }
+  .link-row a.primary { background: #2d7d32; }
+  .link-row a.primary:hover { background: #3d8d32; }
+  .description {
+    max-width: 800px;
+    margin: 0 auto 48px;
+    text-align: center;
+    color: #aaa;
+    line-height: 1.6;
+  }
+  .option-desc {
+    padding: 20px;
+    font-size: 14px;
+    color: #aaa;
+    line-height: 1.5;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+  <div class="header">
+    <h1>🏀 BBallSkills Redesign Mockups</h1>
+    <p>Three design directions for the junior basketball skills site</p>
+  </div>
+
+  <p class="description">
+    Each option preserves the core constraints: phone-first, video-first, works on poor signal,
+    no build step, system fonts only, GitHub Pages compatible. Pick a direction and I can implement it.
+  </p>
+
+  <h2 class="section-title">Drill List / Home View</h2>
+  <div class="compare-grid">
+    <div class="mockup-column">
+      <div class="mockup-label option1">Option 1: Court Vision</div>
+      <div class="mockup-frame">
+        <iframe src="option-1-court-vision.html"></iframe>
+      </div>
+      <div class="option-desc">Dark broadcast style. Orange accent, immersive, evening-friendly.</div>
+    </div>
+    <div class="mockup-column">
+      <div class="mockup-label option2">Option 2: Playbook</div>
+      <div class="mockup-frame">
+        <iframe src="option-2-playbook.html"></iframe>
+      </div>
+      <div class="option-desc">Editorial light. Blue accent, spacious, trustworthy for parents.</div>
+    </div>
+    <div class="mockup-column">
+      <div class="mockup-label option3">Option 3: Trainer</div>
+      <div class="mockup-frame">
+        <iframe src="option-3-trainer.html"></iframe>
+      </div>
+      <div class="option-desc">Utility first. Green accent, compact rows, outdoor-readable.</div>
+    </div>
+  </div>
+
+  <h2 class="section-title">Drill Detail View</h2>
+  <div class="compare-grid">
+    <div class="mockup-column">
+      <div class="mockup-label option1">Option 1: Court Vision</div>
+      <div class="mockup-frame">
+        <iframe src="drill-detail-1.html"></iframe>
+      </div>
+    </div>
+    <div class="mockup-column">
+      <div class="mockup-label option2">Option 2: Playbook</div>
+      <div class="mockup-frame">
+        <iframe src="drill-detail-2.html"></iframe>
+      </div>
+    </div>
+    <div class="mockup-column">
+      <div class="mockup-label option3">Option 3: Trainer</div>
+      <div class="mockup-frame">
+        <iframe src="drill-detail-3.html"></iframe>
+      </div>
+    </div>
+  </div>
+
+  <div class="link-row">
+    <a href="option-1-court-vision.html" target="_blank">Option 1 Full Screen</a>
+    <a href="option-2-playbook.html" target="_blank">Option 2 Full Screen</a>
+    <a href="option-3-trainer.html" target="_blank">Option 3 Full Screen</a>
+  </div>
+  <div class="link-row">
+    <a href="drill-detail-1.html" target="_blank">Detail 1</a>
+    <a href="drill-detail-2.html" target="_blank">Detail 2</a>
+    <a href="drill-detail-3.html" target="_blank">Detail 3</a>
+  </div>
+</body>
+</html>

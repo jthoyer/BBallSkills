@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Option 3: Trainer (Utility)</title>
+<style>
+  :root {
+    --bg: #f0f0f0;
+    --surface: #ffffff;
+    --accent: #2d7d32;
+    --accent-text: #2d7d32;
+    --text: #212121;
+    --muted: #757575;
+    --border: #e0e0e0;
+    --radius: 4px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font: 600 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    min-height: 100vh;
+    padding-bottom: 80px;
+  }
+  .app-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 16px;
+    background: var(--surface);
+    border-bottom: 2px solid var(--accent);
+  }
+  .logo {
+    width: 32px; height: 32px;
+    border-radius: 4px;
+    background: var(--accent);
+    display: grid;
+    place-items: center;
+    font-size: 16px;
+  }
+  .app-title {
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+  .app-title span { color: var(--accent); }
+  .search-bar {
+    padding: 12px 16px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+  }
+  .search-input {
+    width: 100%;
+    padding: 12px 16px;
+    border: 2px solid var(--border);
+    border-radius: 4px;
+    font-size: 16px;
+    font-weight: 500;
+    background: var(--bg);
+  }
+  .search-input:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+  .quick-filters {
+    display: flex;
+    gap: 8px;
+    padding: 12px 16px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+  }
+  .chip {
+    padding: 8px 14px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  .chip.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: white;
+  }
+  .drill-list {
+    padding: 0;
+  }
+  .drill-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    text-decoration: none;
+    color: inherit;
+    min-height: 72px;
+  }
+  .drill-row:active { background: #f5f5f5; }
+  .rank {
+    width: 32px;
+    height: 32px;
+    border-radius: 4px;
+    background: var(--accent);
+    color: white;
+    display: grid;
+    place-items: center;
+    font-size: 14px;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+  .drill-info { flex: 1; min-width: 0; }
+  .drill-title {
+    font-size: 17px;
+    font-weight: 700;
+    margin-bottom: 4px;
+    line-height: 1.2;
+  }
+  .drill-meta {
+    display: flex;
+    gap: 12px;
+    font-size: 13px;
+    color: var(--muted);
+    font-weight: 500;
+    flex-wrap: wrap;
+  }
+  .meta-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .level-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+  }
+  .level-dot.beginner { background: #2d7d32; }
+  .level-dot.intermediate { background: #e65100; }
+  .level-dot.advanced { background: #c62828; }
+  .thumb-sm {
+    width: 56px;
+    height: 56px;
+    border-radius: 4px;
+    background: linear-gradient(135deg, #e0e0e0 0%, #c0c0c0 100%);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    font-size: 20px;
+    position: relative;
+  }
+  .thumb-sm::after {
+    content: "▶";
+    color: var(--accent);
+    opacity: 0.6;
+  }
+  .duration-sm {
+    position: absolute;
+    bottom: 2px;
+    right: 2px;
+    background: rgba(0,0,0,0.75);
+    color: white;
+    padding: 1px 4px;
+    border-radius: 2px;
+    font-size: 10px;
+    font-weight: 700;
+  }
+  .section-header {
+    padding: 16px;
+    background: var(--accent);
+    color: white;
+    font-size: 14px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .tabbar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: var(--surface);
+    border-top: 2px solid var(--accent);
+    display: flex;
+    justify-content: space-around;
+    padding: 0;
+  }
+  .tab {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 10px 24px;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    min-width: 80px;
+  }
+  .tab.active {
+    color: var(--accent);
+    background: #f0f0f0;
+  }
+  .tab-icon { font-size: 22px; }
+</style>
+</head>
+<body>
+  <header class="app-bar">
+    <div class="logo">🏀</div>
+    <h1 class="app-title">BBALL<span>SKILLS</span></h1>
+  </header>
+
+  <div class="search-bar">
+    <input type="text" class="search-input" placeholder="Search drills..." />
+  </div>
+
+  <div class="quick-filters">
+    <button class="chip active">All</button>
+    <button class="chip">Ball Handling</button>
+    <button class="chip">Shooting</button>
+    <button class="chip">Passing</button>
+    <button class="chip">Beginner</button>
+    <button class="chip">Just me</button>
+  </div>
+
+  <div class="section-header">Ball Handling · 3 drills</div>
+  <div class="drill-list">
+    <a href="#" class="drill-row">
+      <div class="rank">1</div>
+      <div class="drill-info">
+        <div class="drill-title">100 Dribble Drill</div>
+        <div class="drill-meta">
+          <span class="meta-item"><span class="level-dot beginner"></span>Beginner</span>
+          <span class="meta-item">⏱ 1:23</span>
+          <span class="meta-item">👤 Just me</span>
+        </div>
+      </div>
+      <div class="thumb-sm">
+        <span class="duration-sm">1:23</span>
+      </div>
+    </a>
+    <a href="#" class="drill-row">
+      <div class="rank">2</div>
+      <div class="drill-info">
+        <div class="drill-title">Under-the-Leg Dribble</div>
+        <div class="drill-meta">
+          <span class="meta-item"><span class="level-dot beginner"></span>Beginner</span>
+          <span class="meta-item">⏱ 1:32</span>
+          <span class="meta-item">👤 Just me</span>
+        </div>
+      </div>
+      <div class="thumb-sm">
+        <span class="duration-sm">1:32</span>
+      </div>
+    </a>
+    <a href="#" class="drill-row">
+      <div class="rank">3</div>
+      <div class="drill-info">
+        <div class="drill-title">Scissors Dribble</div>
+        <div class="drill-meta">
+          <span class="meta-item"><span class="level-dot intermediate"></span>Intermediate</span>
+          <span class="meta-item">⏱ 2:01</span>
+          <span class="meta-item">👤 Just me</span>
+        </div>
+      </div>
+      <div class="thumb-sm">
+        <span class="duration-sm">2:01</span>
+      </div>
+    </a>
+  </div>
+
+  <div class="section-header">Shooting · 3 drills</div>
+  <div class="drill-list">
+    <a href="#" class="drill-row">
+      <div class="rank">4</div>
+      <div class="drill-info">
+        <div class="drill-title">Form Shooting</div>
+        <div class="drill-meta">
+          <span class="meta-item"><span class="level-dot intermediate"></span>Intermediate</span>
+          <span class="meta-item">⏱ 2:15</span>
+          <span class="meta-item">👤 Just me</span>
+        </div>
+      </div>
+      <div class="thumb-sm">
+        <span class="duration-sm">2:15</span>
+      </div>
+    </a>
+  </div>
+
+  <nav class="tabbar">
+    <a href="#" class="tab active">
+      <span class="tab-icon">📋</span>
+      <span>Drills</span>
+    </a>
+    <a href="#" class="tab">
+      <span class="tab-icon">👤</span>
+      <span>Positions</span>
+    </a>
+    <a href="#" class="tab">
+      <span class="tab-icon">📐</span>
+      <span>Plays</span>
+    </a>
+  </nav>
+</body>
+</html>

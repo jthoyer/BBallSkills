@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drill Detail — Option 3: Trainer</title>
+<style>
+  :root {
+    --bg: #f0f0f0;
+    --surface: #ffffff;
+    --accent: #2d7d32;
+    --text: #212121;
+    --muted: #757575;
+    --border: #e0e0e0;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font: 600 16px/1.5 -apple-system, sans-serif;
+    padding-bottom: 40px;
+  }
+  .top-bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    background: var(--surface);
+    border-bottom: 2px solid var(--accent);
+  }
+  .back-btn {
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 800;
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  .video-container {
+    aspect-ratio: 16/9;
+    background: #000;
+    margin: 16px;
+    border-radius: 4px;
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+  }
+  .video-container::after {
+    content: "▶";
+    font-size: 48px;
+    color: var(--accent);
+    opacity: 0.5;
+  }
+  .content {
+    padding: 0 16px;
+  }
+  .drill-header {
+    background: var(--surface);
+    padding: 20px 16px;
+    margin: 0 -16px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .drill-title {
+    font-size: 24px;
+    font-weight: 800;
+    margin-bottom: 12px;
+    line-height: 1.2;
+    text-transform: uppercase;
+    letter-spacing: -0.01em;
+  }
+  .meta-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+  .meta-box {
+    padding: 10px 12px;
+    background: var(--bg);
+    border-radius: 4px;
+    border-left: 3px solid var(--accent);
+  }
+  .meta-label {
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .meta-value {
+    font-size: 15px;
+    font-weight: 700;
+  }
+  .section {
+    background: var(--surface);
+    margin: 0 -16px 16px;
+    padding: 20px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .section-title {
+    font-size: 13px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--accent);
+    margin-bottom: 14px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--accent);
+  }
+  .section p { line-height: 1.6; font-weight: 500; }
+  .cue-list {
+    list-style: none;
+    display: grid;
+    gap: 10px;
+  }
+  .cue-list li {
+    display: flex;
+    gap: 12px;
+    padding: 14px;
+    background: var(--bg);
+    border-radius: 4px;
+    border-left: 4px solid var(--accent);
+  }
+  .cue-num {
+    width: 28px;
+    height: 28px;
+    border-radius: 4px;
+    background: var(--accent);
+    color: white;
+    display: grid;
+    place-items: center;
+    font-size: 14px;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+  .steps-list {
+    counter-reset: step;
+    list-style: none;
+    display: grid;
+    gap: 12px;
+  }
+  .steps-list li {
+    counter-increment: step;
+    display: flex;
+    gap: 14px;
+    padding: 16px;
+    background: var(--bg);
+    border-radius: 4px;
+    align-items: flex-start;
+  }
+  .steps-list li::before {
+    content: counter(step);
+    width: 32px;
+    height: 32px;
+    border-radius: 4px;
+    background: var(--accent);
+    color: white;
+    display: grid;
+    place-items: center;
+    font-size: 16px;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+</style>
+</head>
+<body>
+  <div class="top-bar">
+    <a href="#" class="back-btn">← Back</a>
+  </div>
+
+  <div class="video-container"></div>
+
+  <div class="content">
+    <div class="drill-header">
+      <h1 class="drill-title">100 Dribble Drill</h1>
+      <div class="meta-grid">
+        <div class="meta-box">
+          <div class="meta-label">Skill</div>
+          <div class="meta-value">Ball Handling</div>
+        </div>
+        <div class="meta-box">
+          <div class="meta-label">Level</div>
+          <div class="meta-value">Beginner</div>
+        </div>
+        <div class="meta-box">
+          <div class="meta-label">Duration</div>
+          <div class="meta-value">1:23 min</div>
+        </div>
+        <div class="meta-box">
+          <div class="meta-label">Setup</div>
+          <div class="meta-value">Solo + Hoop</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Why</div>
+      <p>Steady dribble = eyes up = see open teammates. Builds game-speed ball handling muscle memory.</p>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Cues</div>
+      <ul class="cue-list">
+        <li><span class="cue-num">1</span><span>Stay low, knees bent</span></li>
+        <li><span class="cue-num">2</span><span>Push ball down hard</span></li>
+        <li><span class="cue-num">3</span><span>Eyes up, scan court</span></li>
+      </ul>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Do It</div>
+      <ol class="steps-list">
+        <li>Feet shoulder-width, knees bent</li>
+        <li>Dribble 100 times, don't look at ball</li>
+        <li>Count each dribble out loud</li>
+        <li>Rest 30 sec, repeat</li>
+      </ol>
+    </div>
+  </div>
+</body>
+</html>
