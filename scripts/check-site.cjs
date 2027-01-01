@@ -925,7 +925,6 @@ const cards = (page) => page.locator('#find-list a.dcard').count();
     await s.context.close();
   }
 
-  await browser.close();
   // ---- Practice: ticks, timer, moving between steps, nothing stored
   {
     const s = await fresh(browser, { width: 1180, height: 820 });
@@ -962,6 +961,7 @@ const cards = (page) => page.locator('#find-list a.dcard').count();
     await s.context.close();
   }
 
+  await browser.close();
   console.log(`${checks} checks, ${fails} failed`);
   if (fails) { console.log(failures.slice(0, 40).join('\n')); process.exit(1); }
 })().catch((e) => { console.error(e); process.exit(2); });
