@@ -59,7 +59,11 @@ const PAIRS = [
   ['white', 'pill over thumb', 4.5, 'Pill and "Play video" label over the placeholder'],
   ['text', 'accent-tint', 4.5, 'Value text of an active filter select'],
   ['white', 'text', 4.5, 'Show all drills (ink-filled button)'],
+  ['thumb', 'text', 4.5, 'Secondary text on the dark practice summary'],
+  ['on-accent', 'accent-text', 4.5, 'Tick mark on a done practice drill'],
   // Non-text, 3
+  ['accent-tint', 'muted', 3, 'Practice progress fill on its track'],
+  ['white', 'text', 3, 'Focus ring and button border on the dark practice cards'],
   ['border', 'bg', 3, 'Select border on the page; unfilled level bars'],
   ['border', 'surface', 3, 'Select border on a card or the footer'],
   ['text', 'bg', 3, 'Active select ink border; Suggest button border'],

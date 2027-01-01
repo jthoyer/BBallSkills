@@ -10,10 +10,11 @@
  * on the select.
  */
 
+import { toggleTimer, stepDone, toggleTick, clearTicks } from './views/practice.js';
 import { paintFind, setFilter, clearFilters, syncSelects, findAnnouncement } from './views/skills.js';
 
 /** Screen-reader announcement via the live region in index.html (outside #view). */
-function announce(message) {
+export function announce(message) {
   const el = document.getElementById('status');
   if (el) el.textContent = message;
 }
@@ -69,6 +70,10 @@ export function bindInteractions(outlet) {
     switch (button.dataset.action) {
       case 'play': playVideo(button); break;
       case 'clear': clearAll(); break;
+      case 'timer': toggleTimer(announce); break;
+      case 'step-done': stepDone(announce); break;
+      case 'tick': toggleTick(button, announce); break;
+      case 'untick': clearTicks(button, announce); break;
       case 'suggest': toggleSuggest(button); break;
       default: break;
     }

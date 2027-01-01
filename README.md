@@ -15,11 +15,16 @@ Hash routing, so deep links work on GitHub Pages. All paths in `site/` are relat
 | `#/` | Find a drill: all 18 drills, filter by skill, level, needs |
 | `#/skills/:slug` | Find with that skill selected |
 | `#/drills/:slug` | One drill: video, facts, Do it, cues, why, more from the skill |
+| `#/practice` | 30-minute practice: Shooting (first), Ball skills, Feet and defence; also the Practice bottom tab |
+| `#/practice/:session` | That session's plan, with ticks and a Start button |
+| `#/practice/:session/:n` | One step: countdown, cues, video, Previous and Done |
 | `#/positions` | Positions: Guards, Wings, Bigs, and Zone defence |
 | `#/positions/:slug` | "Playing (position)? Start here", its drills, all six skills |
 | `#/positions/zone` | The 2-3 zone (reserved word: it is matched before `:slug`) |
 | `#/positions/plays` | Point-guard playbook: core actions, half-court teamwork and advantage reads; also available from the Plays bottom tab |
 | anything else | Not found (the URL is kept) |
+
+Practice ticks and timers live in memory only, like the filters: a reload clears them. At zero the timer ticks the step, opens the next and starts it. Leaving a step pauses it. Where the browser supports it, the screen stays awake while the timer runs. Session timings are our suggestion, not a coach's plan.
 
 There is no About page. `#/about` shows Not found, like any unknown route. Filters live in memory only: a reload resets them, and nothing is written to the URL, storage or a cookie.
 
@@ -42,6 +47,7 @@ All content is in `site/js/content.js`. Nothing else holds drill text.
 - `resources`: the videos (one per drill).
 - `drills`: keyed by slug. Each has `title`, `resource`, `why`, `teaches`, `cues` (1 to 3), `doIt`, `level`, `group`, `positions`, `needs`, `setup`.
 - `setup`: what the Needs filter matches. A non-empty list from `solo`, `partner`, `hoop`, shown as "Just me", "Partner" and "A hoop" (the labels are `SETUPS` in `content.js`). **"Just me" means alone, with no hoop.** A hoop drill is `hoop`, never `solo` (with `partner` too if it also needs a partner). A drill that needs a partner or group is `partner` and never `solo`. A drill with an optional partner ("Partner (optional)") is both `solo` and `partner`. The check script enforces these rules against `needs`.
+- `sessions`: the three 30-minute practices. Each step is a drill **key** (or a drink break) and its minutes. Each session must add up to 30 and be doable alone; `check-content.mjs` enforces both.
 - `skills`, `positions`, `zones['2-3']`: lists of drill **keys** only. Never paste drill text into them.
 - `config.suggestFormUrl`: the Suggest a drill form. Leave `''` and the button explains how to suggest instead. Set an https URL and it becomes an external link.
 

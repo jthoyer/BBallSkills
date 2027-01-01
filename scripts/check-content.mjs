@@ -11,7 +11,7 @@ import { join, dirname, extname } from 'node:path';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const c = await import(pathToFileURL(join(root, 'site/js/content.js')).href);
-const { drills, resources, skills, positions, zones, config, SETUPS } = c;
+const { drills, resources, skills, positions, zones, config, SETUPS, sessions } = c;
 
 let fails = 0;
 let checks = 0;
@@ -127,6 +127,18 @@ for (const k of keys) {
 const zoneText = JSON.stringify(zones);
 for (const k of keys) {
   for (const f of ['why', 'teaches']) ok(!zoneText.includes(drills[k][f]), `zones does not copy ${k}.${f}`);
+}
+
+// --- practice sessions
+ok(sessions.length === 3, `three practice sessions (got ${sessions.length})`);
+for (const s of sessions) {
+  ok(nonEmpty(s.name) && nonEmpty(s.aim) && nonEmpty(s.needs), `sessions.${s.slug}: name, aim and needs`);
+  ok(s.steps.every((x) => x.drill === null || Object.hasOwn(drills, x.drill)), `sessions.${s.slug}: every drill key resolves`);
+  const mins = s.steps.reduce((n, x) => n + x.min, 0);
+  ok(mins === 30, `sessions.${s.slug} adds up to 30 minutes (got ${mins})`);
+  const usesHoop = s.steps.some((x) => x.drill && drills[x.drill].setup.includes('hoop'));
+  ok(usesHoop === /a hoop/i.test(s.needs), `sessions.${s.slug}: "needs" names a hoop if and only if a drill needs one`);
+  ok(s.steps.every((x) => !x.drill || !drills[x.drill].needs.some((n) => n.includes('Group') || n === 'Partner' || n === 'Two balls')), `sessions.${s.slug} can be done alone`);
 }
 
 // --- forbidden strings in site/ (the list only ever grows)

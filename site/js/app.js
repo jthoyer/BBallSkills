@@ -4,7 +4,7 @@
  */
 
 import { startRouter } from './router.js';
-import { bindInteractions } from './interactions.js';
+import { bindInteractions, announce } from './interactions.js';
 import { suggestControl } from './ui.js';
 
 const outlet = document.getElementById('view');
@@ -30,4 +30,4 @@ const suggestSlot = document.getElementById('suggest-slot');
 if (suggestSlot) suggestSlot.innerHTML = suggestControl();
 
 bindInteractions(outlet);
-startRouter({ outlet, tabs });
+startRouter({ outlet, tabs, announce });
