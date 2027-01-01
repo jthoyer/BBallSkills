@@ -11,6 +11,16 @@
  * failure. WIDTHS are the four the layout is checked at: 320, 390, 768, 1280.
  */
 const { chromium } = require('playwright');
+const { readFileSync } = require('node:fs');
+const { join } = require('node:path');
+
+// Expected colours come from tokens.css, so a restyle cannot leave these checks stale.
+const TOKENS = readFileSync(join(__dirname, '../site/css/tokens.css'), 'utf8');
+function token(name) {
+  const m = TOKENS.match(new RegExp(`--color-${name}:\\s*#([0-9a-fA-F]{6})`));
+  if (!m) throw new Error(`tokens.css has no hex --color-${name}`);
+  return `rgb(${[0, 2, 4].map((i) => parseInt(m[1].slice(i, i + 2), 16)).join(', ')})`;
+}
 
 const BASE = process.env.BASE || 'http://localhost:8765/BBallSkills/';
 const ORIGIN = new URL(BASE).origin;
@@ -210,7 +220,7 @@ const cards = (page) => page.locator('#find-list a.dcard').count();
         ok(t.iconsHidden, `AC24 ${tag}: tab icons are aria-hidden`);
         if (want) {
           const c = t.current[0];
-          ok(c.color === 'rgb(185, 60, 10)' && Number(c.weight) === 800 && c.bar === 'rgb(185, 60, 10)' && c.barW === '3px', `AC24 ${tag}: active tab dark orange, 800, 3px top bar (${JSON.stringify(c)})`);
+          ok(c.color === token('accent-text') && Number(c.weight) === 800 && c.bar === token('accent-text') && c.barW === '3px', `AC24 ${tag}: active tab in the accent text colour, 800, 3px top bar (${JSON.stringify(c)})`);
         }
       }
       const hs = await page.evaluate(PROBE.headings);
@@ -530,7 +540,7 @@ const cards = (page) => page.locator('#find-list a.dcard').count();
     ok(JSON.stringify(st.shown) === JSON.stringify(['Ball handling', 'Beginner', 'Just me']), `AC9a: each active select shows its value as visible text (${st.shown})`);
     ok(st.clear && st.clear.sameLine && st.clear.right && st.clear.w >= 44 && st.clear.h >= 44 && st.extraRow === 0, `AC9a: Clear all (>=44x44) sits on the result line, to its right, with no extra row (${JSON.stringify(st.clear)}/${st.extraRow})`);
     ok(st.result.trim() === 'Showing 2 drills' && st.cards === 2, `AC9: result line says 2 drills and 2 cards render (${st.result}/${st.cards})`);
-    ok(st.active.every((a) => a[0] === 'rgb(255, 210, 184)' && a[1] === 'rgb(22, 24, 29)') && idleStyle[0] === 'rgb(255, 255, 255)', `AC9: active selects have an light orange tint fill and ink border; idle is white (${JSON.stringify(st.active)} vs ${idleStyle})`);
+    ok(st.active.every((a) => a[0] === token('accent-tint') && a[1] === token('text')) && idleStyle[0] === token('surface'), `AC9: active selects have an accent tint fill and ink border; idle is white (${JSON.stringify(st.active)} vs ${idleStyle})`);
     ok(st.countEls === 1, `AC9: the count appears in exactly one visible element (${st.countEls})`);
     ok(st.liveInView === 0 && st.liveAll === 1, `AC10/D: #status is the only live region (${st.liveInView}/${st.liveAll})`);
     const log = await page.evaluate(() => window.__log);
@@ -846,7 +856,7 @@ const cards = (page) => page.locator('#find-list a.dcard').count();
     const result = await page.evaluate(() => ({
       title: document.querySelector('h1').textContent,
       tab: document.querySelector('[data-tab][aria-current="page"]').dataset.tab,
-      modules: ['play-a', 'play-b', 'play-c'].map((id) => document.getElementById(id)?.querySelectorAll('.play-card').length),
+      modules: ['play-a', 'play-b', 'play-c'].map((id) => document.getElementById(id)?.closest('section').querySelectorAll('.play-card').length),
       rulebook: [...document.querySelectorAll('.play-source a')].some((a) => a.href.includes('BNSW-Basketball-Rules-for-Beginners.pdf')),
       coachNote: document.querySelector('.play-note')?.textContent.includes('Coach first'),
       candidateLinks: [...document.querySelectorAll('.play-card__video a')].map((a) => ({ href: a.href, rel: a.rel, note: a.parentElement.textContent.includes('Marked watched by the family') }))
@@ -890,7 +900,7 @@ const cards = (page) => page.locator('#find-list a.dcard').count();
     const { page } = s;
     await open(page, '#/');
     const r = await page.evaluate(() => ({ h1: getComputedStyle(document.querySelector('h1')).borderBottomWidth, col: getComputedStyle(document.querySelector('h1')).borderBottomColor }));
-    ok(r.h1 === '4px' && r.col === 'rgb(255, 106, 19)', `AC21: the Home h1 carries the 4px orange rule (${JSON.stringify(r)})`);
+    ok(r.h1 === '4px' && r.col === token('accent'), `AC21: the Home h1 carries the 4px accent rule (${JSON.stringify(r)})`);
     await page.click('a.tab[data-tab="positions"]');
     await page.waitForFunction(() => document.getElementById('page-title').textContent === 'Positions');
     ok(await page.evaluate(() => document.querySelectorAll('.group__title').length) === 4, 'AC21: family names stay h2 labels');
@@ -908,10 +918,10 @@ const cards = (page) => page.locator('#find-list a.dcard').count();
     await page.keyboard.press('Shift+Tab');
     await page.keyboard.press('Tab');
     const r = await page.evaluate(() => { const e = document.getElementById('f-skill'); const cs = getComputedStyle(e); return { focus: document.activeElement.id, vis: e.matches(':focus-visible'), ow: cs.outlineWidth, off: cs.outlineOffset, oc: cs.outlineColor }; });
-    ok(r.focus === 'f-skill' && r.vis && parseFloat(r.off) >= 2 && parseFloat(r.ow) >= 3 && r.oc === 'rgb(185, 60, 10)', `AC4: the active (tinted) select's ring is outside it, 3px dark orange, offset >= 2px (${JSON.stringify(r)})`);
+    ok(r.focus === 'f-skill' && r.vis && parseFloat(r.off) >= 2 && parseFloat(r.ow) >= 3 && r.oc === token('focus'), `AC4: the active (tinted) select's ring is outside it, 3px focus colour, offset >= 2px (${JSON.stringify(r)})`);
     await open(page, '#/drills/form-shooting');
     const d = await page.evaluate(() => { const e = document.querySelector('.doit'); return { focusable: e.querySelectorAll('a,button,[tabindex]').length, bg: getComputedStyle(e).backgroundColor }; });
-    ok(d.focusable === 0 && d.bg === 'rgb(255, 106, 19)', `AC4: the Do it block is orange and holds no focusable control (${JSON.stringify(d)})`);
+    ok(d.focusable === 0 && d.bg === token('accent'), `AC4: the Do it block is accent-filled and holds no focusable control (${JSON.stringify(d)})`);
     await s.context.close();
   }
 
