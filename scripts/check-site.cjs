@@ -126,8 +126,9 @@ const PROBE = {
   }
 };
 
-const NOT_FOUND = ['#/nope', '#/week', '#/drills/nope', '#/skills/nope', '#/positions/nope', '#/about'];
-const expectedTab = (hash) => (NOT_FOUND.includes(hash) ? null : hash === '#/positions/plays' ? 'plays' : hash.startsWith('#/positions') ? 'positions' : 'drills');
+const PRACTICE = ['#/practice', '#/practice/shooting', '#/practice/ball-skills', '#/practice/feet-and-defence', '#/practice/shooting/1', '#/practice/shooting/4'];
+const NOT_FOUND = ['#/practice/nope', '#/practice/shooting/99', '#/nope', '#/week', '#/drills/nope', '#/skills/nope', '#/positions/nope', '#/about'];
+const expectedTab = (hash) => (NOT_FOUND.includes(hash) ? null : hash === '#/positions/plays' ? 'plays' : hash.startsWith('#/practice') ? 'practice' : hash.startsWith('#/positions') ? 'positions' : 'drills');
 
 async function setFilters(page, { skill, level, setup }) {
   if (skill !== undefined) await page.selectOption('#f-skill', skill);
@@ -161,7 +162,7 @@ const cards = (page) => page.locator('#find-list a.dcard').count();
   }
 
   const ROUTES = ['#/', '#/skills', ...GROUPS.map((g) => `#/skills/${g}`), ...DRILLS.map((d) => `#/drills/${d}`),
-    '#/positions', ...POS.map((p) => `#/positions/${p}`), '#/positions/zone', '#/positions/plays', ...NOT_FOUND];
+    '#/positions', ...POS.map((p) => `#/positions/${p}`), '#/positions/zone', '#/positions/plays', ...PRACTICE, ...NOT_FOUND];
   const isFind = (h) => h === '#/' || h === '#/skills' || (h.startsWith('#/skills/') && GROUPS.includes(h.slice(9)));
 
   // ---- Per-route checks at 390 and 320 (fresh context per route and width)
@@ -200,7 +201,7 @@ const cards = (page) => page.locator('#find-list a.dcard').count();
       ok(sameFail.length === 0, `AC19 ${tag}: 0 failed same-origin requests (${sameFail.join(',')})`);
       ok(s.errors.length === 0, `${tag}: no page errors (${s.errors.join(';')})`);
       const t = await page.evaluate(PROBE.tabs);
-      ok(JSON.stringify(t.labels) === JSON.stringify(['Drills', 'Positions', 'Plays']), `AC24 ${tag}: tabs are Drills, Positions, Plays (${t.labels})`);
+      ok(JSON.stringify(t.labels) === JSON.stringify(['Drills', 'Practice', 'Positions', 'Plays']), `AC24 ${tag}: tabs are Drills, Practice, Positions, Plays (${t.labels})`);
       const want = expectedTab(hash);
       ok(JSON.stringify(t.current.map((c) => c.tab)) === JSON.stringify(want ? [want] : []), `AC24 ${tag}: current tab is ${want} (${t.current.map((c) => c.tab)})`);
       if (width === 390) {
@@ -925,6 +926,42 @@ const cards = (page) => page.locator('#find-list a.dcard').count();
   }
 
   await browser.close();
+  // ---- Practice: ticks, timer, moving between steps, nothing stored
+  {
+    const s = await fresh(browser, { width: 1180, height: 820 });
+    const { page } = s;
+    await page.clock.install();
+    await open(page, '#/practice/ball-skills');
+    await page.click('[data-action="tick"][data-step="0"]');
+    ok((await page.textContent('#pr-count')) === '1 of 6 done' && (await page.textContent('#pr-minutes')) === '6 of 30 min', 'Practice: a tick updates the count and minutes');
+    ok(await page.getAttribute('#pr-start', 'href') === '#/practice/ball-skills/2', 'Practice: Carry on goes to the first unticked step');
+    await page.click('#pr-start');
+    await page.waitForSelector('#pr-clock');
+    ok((await page.textContent('#pr-clock')) === '7:00', 'Practice: the step shows its full time');
+    await page.click('[data-action="timer"]');
+    await page.clock.runFor(61000);
+    await page.click('[data-action="timer"]');
+    const left = await page.textContent('#pr-clock');
+    ok(left === '5:59' && (await page.textContent('[data-action="timer"]')) === 'Keep going', `Practice: pause keeps the time (${left})`);
+    await page.click('a.back');
+    await page.click('a[href="#/practice/ball-skills/2"].row__more');
+    ok((await page.textContent('#pr-clock')) === left, 'Practice: the time is kept after going back to the plan');
+    await page.click('[data-action="timer"]');
+    await page.clock.runFor(360000);
+    await page.waitForFunction(() => location.hash === '#/practice/ball-skills/3');
+    ok((await page.textContent('[data-action="timer"]')) === 'Pause', 'Practice: at zero the next step opens and runs');
+    await page.click('[data-action="step-done"]');
+    await page.waitForFunction(() => location.hash === '#/practice/ball-skills/4');
+    ok((await page.textContent('[data-action="timer"]')) === 'Pause', 'Practice: Done while running keeps running');
+    await page.goto(BASE + '#/practice/ball-skills');
+    ok((await page.textContent('#pr-count')) === '3 of 6 done', 'Practice: finished steps are ticked');
+    await page.click('[data-action="untick"]');
+    ok((await page.textContent('#pr-count')) === '0 of 6 done' && await page.locator('.tick[aria-pressed="true"]').count() === 0, 'Practice: Clear ticks');
+    ok(await page.evaluate(() => localStorage.length + sessionStorage.length === 0 && document.cookie === ''), 'Practice: nothing stored');
+    ok(s.errors.length === 0, `Practice: no page errors (${s.errors.join(';')})`);
+    await s.context.close();
+  }
+
   console.log(`${checks} checks, ${fails} failed`);
   if (fails) { console.log(failures.slice(0, 40).join('\n')); process.exit(1); }
 })().catch((e) => { console.error(e); process.exit(2); });

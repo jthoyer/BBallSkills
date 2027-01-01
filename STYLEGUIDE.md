@@ -45,3 +45,7 @@ The interface makes learning feel like a professional sports intelligence & disc
 - Every clickable card and nav item features a clear hover state (subtle border color change to red or primary text shift).
 - Focus rings are high-contrast and accessible.
 - No self-hosted heavy web fonts; lightning-fast performance for poor signal environments.
+
+## Practice pages
+
+`site/css/practice.css`. These pages may use 72rem of width; the rest of the site keeps the reading column. Two columns on iPad landscape and portrait where they fit, one on a phone. The summary and timer cards are ink (`--color-text`) with white text and a white focus ring. The picked session uses the accent tint and an ink border, the same as an active filter.

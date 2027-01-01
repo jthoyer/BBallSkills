@@ -631,9 +631,66 @@ export const zones = {
   }
 };
 
+/**
+ * 30-minute practice sessions. Each step is a drill KEY or a drink break, with
+ * the minutes we suggest. Every session adds up to 30. The block names, aims
+ * and timings are ours, not a claim about any video.
+ */
+const step = (block, drill, min) => ({ block, drill, min });
+const drink = (min) => ({ block: 'Drink', drill: null, min });
+
+export const drillBreak = { title: 'Drink break', doIt: 'Have a drink. Shake out your arms and legs.', cues: [] };
+
+export const sessions = [
+  {
+    slug: 'shooting',
+    name: 'Shooting',
+    aim: 'Build one shot you can repeat, from the floor up to the hoop.',
+    needs: 'A ball and a hoop.',
+    steps: [
+      step('Warm up', 'hundred-dribble', 5),
+      step('Shooting form', 'perfect-shot-no-basket', 6),
+      step('Shooting form', 'form-shooting', 5),
+      drink(2),
+      step('At the hoop', 'forward-pivot', 2),
+      step('At the hoop', 'jump-stop-shooting', 10)
+    ]
+  },
+  {
+    slug: 'ball-skills',
+    name: 'Ball skills',
+    aim: 'Keep your eyes up and the ball under control.',
+    needs: 'A ball, flat ground and room to move. No hoop.',
+    steps: [
+      step('Warm up', 'hundred-dribble', 6),
+      step('Handles', 'under-leg-dribble', 7),
+      step('Handles', 'scissors-dribble', 8),
+      drink(2),
+      step('Protect the ball', 'pivot-jab-pump-fake', 4),
+      step('Protect the ball', 'reverse-pivot', 3)
+    ]
+  },
+  {
+    slug: 'feet-and-defence',
+    name: 'Feet and defence',
+    aim: 'Stay low, stay balanced and beat your player to the spot.',
+    needs: 'A ball, some space and a wall. No hoop.',
+    steps: [
+      step('Warm up', 'hundred-dribble', 5),
+      step('Footwork', 'forward-pivot', 4),
+      step('Footwork', 'reverse-pivot', 4),
+      step('Footwork', 'pivot-jab-pump-fake', 5),
+      drink(2),
+      step('Defence and rebounding', 'lateral-push', 5),
+      step('Defence and rebounding', 'box-out-at-home', 5)
+    ]
+  }
+];
+
 /* ---------------- Lookup helpers ---------------- */
 
 export const getDrill = (slug) => (Object.hasOwn(drills, slug) ? drills[slug] : null);
 export const getResource = (key) => (Object.hasOwn(resources, key) ? resources[key] : null);
 export const getSkill = (slug) => skills.find((s) => s.slug === slug) || null;
 export const getPosition = (slug) => positions.find((p) => p.slug === slug) || null;
+export const getSession = (slug) => sessions.find((s) => s.slug === slug) || null;

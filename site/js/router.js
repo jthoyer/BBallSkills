@@ -7,6 +7,9 @@
  *   #/skills                Find a drill
  *   #/skills/:slug          Find a drill with that skill selected
  *   #/drills/:slug          Drill
+ *   #/practice              30-minute practice (first session)
+ *   #/practice/:session     that session's plan
+ *   #/practice/:session/:n  one step: timer, cues, video
  *   #/positions             Positions
  *   #/positions/zone        Zone defence (reserved word, checked BEFORE :slug)
  *   #/positions/:slug       Position
@@ -17,6 +20,7 @@
 import { findView } from './views/skills.js';
 import { drillView } from './views/drill.js';
 import { positionsView, positionView, zoneView } from './views/positions.js';
+import { practiceView, pauseTimer, afterPaint } from './views/practice.js';
 import { playsView } from './views/plays.js';
 import { notFoundView } from './views/notFound.js';
 
@@ -68,6 +72,13 @@ export function resolve(hash, origin = null) {
     return v ? { ...v, tab: origin ? origin.tab : 'drills' } : notFound();
   }
 
+  if (section === 'practice' && parts.length <= 3) {
+    const v = practiceView(param, parts[2]);
+    if (!v) return notFound();
+    const here = `#/practice${parts.slice(1).map((x) => `/${x}`).join('')}`;
+    return { ...v, tab: 'practice', wide: true, origin: { href: here, label: parts[2] ? 'Practice step' : 'Practice', tab: 'practice' } };
+  }
+
   if (section === 'positions' && parts.length === 1) return { ...positionsView(), tab: 'positions' };
   if (section === 'positions' && parts.length === 2) {
     if (param === 'plays') {
@@ -91,7 +102,7 @@ export function resolve(hash, origin = null) {
  * @param {HTMLElement} opts.outlet  element the view HTML is written into
  * @param {NodeList} opts.tabs       tab anchors carrying data-tab
  */
-export function startRouter({ outlet, tabs }) {
+export function startRouter({ outlet, tabs, announce }) {
   let firstRender = true;
   // The last route a drill can be opened from, kept in memory only. A drill
   // page uses it for Back and for the current tab. Drill to drill leaves it
@@ -99,6 +110,7 @@ export function startRouter({ outlet, tabs }) {
   let origin = null;
 
   function render() {
+    pauseTimer();
     let view;
     try {
       view = resolve(window.location.hash, origin);
@@ -110,6 +122,7 @@ export function startRouter({ outlet, tabs }) {
 
     document.title = `${view.title} · ${SITE_NAME}`;
     outlet.innerHTML = view.html;
+    document.body.classList.toggle('is-wide', Boolean(view.wide));
 
     tabs.forEach((tab) => {
       if (tab.dataset.tab === view.tab) tab.setAttribute('aria-current', 'page');
@@ -127,6 +140,7 @@ export function startRouter({ outlet, tabs }) {
     window.scrollTo(0, 0);
     const heading = outlet.querySelector('#page-title');
     if (heading) heading.focus({ preventScroll: true });
+    afterPaint(announce);
   }
 
   window.addEventListener('hashchange', render);
