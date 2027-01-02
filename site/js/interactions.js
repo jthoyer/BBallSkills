@@ -10,6 +10,7 @@
  * on the select.
  */
 
+import { showStep } from './views/plays.js';
 import { toggleTimer, stepDone, toggleTick, clearTicks } from './views/practice.js';
 import { paintFind, setFilter, clearFilters, syncSelects, findAnnouncement } from './views/skills.js';
 
@@ -74,6 +75,7 @@ export function bindInteractions(outlet) {
       case 'step-done': stepDone(announce); break;
       case 'tick': toggleTick(button, announce); break;
       case 'untick': clearTicks(button, announce); break;
+      case 'play-step': showStep(button); break;
       case 'suggest': toggleSuggest(button); break;
       default: break;
     }

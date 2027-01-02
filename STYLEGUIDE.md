@@ -49,3 +49,7 @@ The interface makes learning feel like a professional sports intelligence & disc
 ## Practice pages
 
 `site/css/practice.css`. These pages may use 72rem of width; the rest of the site keeps the reading column. Two columns on iPad landscape and portrait where they fit, one on a phone. The summary and timer cards are ink (`--color-text`) with white text and a white focus ring. The picked session uses the accent tint and an ink border, the same as an active filter.
+
+## Playbook
+
+`site/css/plays.css`. Uses the wide width. Three columns on iPad landscape (list, court, notes), two on iPad portrait, one on a phone. The court has its own tokens: `--color-court`, `--color-court-line` and `--color-ball`. Red is the point guard, ink is a teammate, a white ringed X is a defender. Solid arrow: move. Dashed red: pass. Dotted: dribble. Bar end: screen. Players slide between steps, except when the device asks for less motion.

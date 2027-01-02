@@ -21,7 +21,8 @@ Hash routing, so deep links work on GitHub Pages. All paths in `site/` are relat
 | `#/positions` | Positions: Guards, Wings, Bigs, and Zone defence |
 | `#/positions/:slug` | "Playing (position)? Start here", its drills, all six skills |
 | `#/positions/zone` | The 2-3 zone (reserved word: it is matched before `:slug`) |
-| `#/positions/plays` | Point-guard playbook: core actions, half-court teamwork and advantage reads; also available from the Plays bottom tab |
+| `#/positions/plays` | Point-guard playbook: pick a play and step through it on a court diagram; also available from the Plays bottom tab |
+| `#/positions/plays/:play` | That play |
 | anything else | Not found (the URL is kept) |
 
 Practice ticks and timers live in memory only, like the filters: a reload clears them. At zero the timer ticks the step, opens the next and starts it. Leaving a step pauses it. Where the browser supports it, the screen stays awake while the timer runs. Session timings are our suggestion, not a coach's plan.
