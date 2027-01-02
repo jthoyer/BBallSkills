@@ -11,6 +11,8 @@
  *   #/practice/:session     that session's plan
  *   #/practice/:session/:n  one step: timer, cues, video
  *   #/positions             Positions
+ *   #/positions/plays       Point guard playbook (first play)
+ *   #/positions/plays/:play one play on the court
  *   #/positions/zone        Zone defence (reserved word, checked BEFORE :slug)
  *   #/positions/:slug       Position
  *   anything else           Not found (URL preserved, so Back still works).
@@ -21,7 +23,7 @@ import { findView } from './views/skills.js';
 import { drillView } from './views/drill.js';
 import { positionsView, positionView, zoneView } from './views/positions.js';
 import { practiceView, pauseTimer, afterPaint } from './views/practice.js';
-import { playsView } from './views/plays.js';
+import { playsView, afterPlayPaint } from './views/plays.js';
 import { notFoundView } from './views/notFound.js';
 
 const SITE_NAME = 'BBallSkills';
@@ -80,11 +82,11 @@ export function resolve(hash, origin = null) {
   }
 
   if (section === 'positions' && parts.length === 1) return { ...positionsView(), tab: 'positions' };
+  if (section === 'positions' && param === 'plays' && parts.length <= 3) {
+    const v = playsView(parts[2]);
+    return v ? { ...v, tab: 'plays', wide: true, origin: { href: '#/positions/plays', label: 'Point guard playbook', tab: 'plays' } } : notFound();
+  }
   if (section === 'positions' && parts.length === 2) {
-    if (param === 'plays') {
-      const v = playsView();
-      return { ...v, tab: 'plays', origin: { href: '#/positions/plays', label: 'Point guard playbook', tab: 'plays' } };
-    }
     // 'zone' is reserved: it must be matched before the :slug lookup.
     if (param === 'zone') {
       return { ...zoneView(), tab: 'positions', origin: { href: '#/positions/zone', label: 'Zone defence', tab: 'positions' } };
@@ -141,6 +143,7 @@ export function startRouter({ outlet, tabs, announce }) {
     const heading = outlet.querySelector('#page-title');
     if (heading) heading.focus({ preventScroll: true });
     afterPaint(announce);
+    afterPlayPaint();
   }
 
   window.addEventListener('hashchange', render);

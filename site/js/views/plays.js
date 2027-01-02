@@ -1,133 +1,148 @@
-import { pageHeader, backLink, esc } from '../ui.js';
+/**
+ * plays.js: the point-guard playbook.
+ *   #/positions/plays        the first play
+ *   #/positions/plays/:play  that play
+ *
+ * Pick a play from the list, then step through it on the court. A step change
+ * repaints the drawing only, so focus stays on the button.
+ */
+import { plays, playGroups, getPlay } from '../content.js';
+import { esc, safeUrl, pageHeader, backLink } from '../ui.js';
 
 const rulebookUrl = 'https://s3.tidyhq.com/orgs/fe237eb7c808/storage/b82e3b223b135058b83890f96aa15a8b765fda14/original/BNSW-Basketball-Rules-for-Beginners.pdf?1645945266';
 
-function actionCard({ title, setup, read, next, cue, video }) {
-  return `
-    <li class="play-card">
-      <h3>${title}</h3>
-      <p><b>Set-up:</b> ${setup}</p>
-      <p class="play-card__read"><b>Point guard reads:</b> ${read}</p>
-      <p><b>If it is not on:</b> ${next}</p>
-      <p class="play-card__cue">${cue}</p>
-      ${video ? `<p class="play-card__video"><b>Watched video:</b> <a href="${esc(video.url)}" target="_blank" rel="noopener">${esc(video.title)}</a><span>Marked watched by the family. Ask the coach before using this action in a team game.</span></p>` : ''}
-    </li>`;
+const hrefOf = (play) => `#/positions/plays/${play.slug}`;
+const isDefender = (id) => id === 'X' || id === 'Y';
+const move = ([x, y]) => `transform: translate(${x}px, ${y}px)`;
+
+/** One arrow, drawn short of both players so neither end hides under a dot. */
+function arrow([kind, [x1, y1], [x2, y2]]) {
+  const length = Math.hypot(x2 - x1, y2 - y1);
+  const ux = (x2 - x1) / length;
+  const uy = (y2 - y1) / length;
+  const tipX = x2 - ux * 24;
+  const tipY = y2 - uy * 24;
+  const line = `<line x1="${x1 + ux * 24}" y1="${y1 + uy * 24}" x2="${kind === 'screen' ? tipX : tipX - ux * 10}" y2="${kind === 'screen' ? tipY : tipY - uy * 10}"/>`;
+  const head = kind === 'screen'
+    ? `<line class="court__bar" x1="${tipX - uy * 14}" y1="${tipY + ux * 14}" x2="${tipX + uy * 14}" y2="${tipY - ux * 14}"/>`
+    : `<polygon points="${tipX},${tipY} ${tipX - ux * 13 - uy * 8},${tipY - uy * 13 + ux * 8} ${tipX - ux * 13 + uy * 8},${tipY - uy * 13 - ux * 8}"/>`;
+  return `<g class="court__arrow court__arrow--${kind}">${line}${head}</g>`;
 }
 
-function moduleSection({ id, title, intro, actions }) {
+const ballAt = (step) => {
+  const [x, y] = step.at[step.ball];
+  return [x + 17, y - 17];
+};
+
+const describe = (play, n) => `${play.name}, step ${n + 1}: ${play.steps[n].caption}`;
+
+function court(play) {
+  const step = play.steps[0];
+  const players = Object.keys(step.at)
+    .map((id) => {
+      const kind = isDefender(id) ? 'defender' : id === '1' ? 'guard' : 'mate';
+      return `<g class="court__player court__player--${kind}" data-player="${id}" style="${move(step.at[id])}">
+          <circle r="21"/><text dy="0.35em">${isDefender(id) ? 'X' : id}</text></g>`;
+    })
+    .join('');
   return `
-    <section class="group" aria-labelledby="${id}">
-      <h2 class="rule rule--2" id="${id}">${title}</h2>
-      <p>${intro}</p>
-      <ul class="list list--tight">${actions.map(actionCard).join('')}</ul>
-    </section>`;
+    <svg class="court" viewBox="0 0 500 470" role="img" aria-label="${esc(describe(play, 0))}">
+      <g class="court__lines">
+        <rect x="12" y="38" width="476" height="420"/>
+        <rect x="183" y="38" width="134" height="172"/>
+        <circle cx="250" cy="210" r="66"/>
+        <path d="M42 38 V150 A208 208 0 0 0 458 150 V38"/>
+        <circle cx="250" cy="62" r="11"/>
+      </g>
+      <line class="court__board" x1="220" y1="48" x2="280" y2="48"/>
+      <g data-arrows>${step.arrows.map(arrow).join('')}</g>
+      ${players}
+      <circle class="court__ball" r="10" style="${move(ballAt(step))}"/>
+    </svg>`;
 }
 
-/** #/positions/plays: point-guard learning options A, B and C. */
-export function playsView() {
+function picker(current) {
+  return playGroups
+    .map((g) => `
+      <section aria-labelledby="${g.id}">
+        <h2 class="pp__group" id="${g.id}">${esc(g.title)}</h2>
+        <ul class="pp__list">${plays
+          .filter((p) => p.group === g.id)
+          .map((p) => `<li><a class="pp__pick" href="${hrefOf(p)}"${p === current ? ' aria-current="true"' : ''}>${esc(p.name)}</a></li>`)
+          .join('')}</ul>
+      </section>`)
+    .join('');
+}
+
+function detail(play) {
+  const url = play.video && safeUrl(play.video.url);
+  return `
+    <div class="pp__detail">
+      <h2 class="pp__name" id="play-name" tabindex="-1">${esc(play.name)}</h2>
+      <p>${esc(play.setup)}</p>
+      <p class="pp__cue">${esc(play.cue)}</p>
+      <h3 class="pp__label">Look for</h3>
+      <p>${esc(play.read)}</p>
+      <h3 class="pp__label">If it is not on</h3>
+      <p>${esc(play.next)}</p>
+      ${url ? `<div class="pp__video"><a class="btn" href="${esc(url)}" target="_blank" rel="noopener">Watch the video<span class="visually-hidden">: ${esc(play.video.title)} (opens in a new tab)</span></a>
+        <p>Marked watched by the family. Ask the coach before using this action in a team game.</p></div>` : ''}
+      <p class="pp__intro">${esc(playGroups.find((g) => g.id === play.group).intro)}</p>
+    </div>`;
+}
+
+/** Returns null for an unknown play. */
+export function playsView(slug) {
+  const play = slug ? getPlay(slug) : plays[0];
+  if (!play) return null;
   return {
-    title: 'Point guard playbook',
+    title: slug ? `${play.name}: playbook` : 'Point guard playbook',
     html: `
       ${backLink('#/positions', 'Positions')}
-      ${pageHeader({
-        title: 'Point guard playbook',
-        lead: 'Three ways to learn the game: simple actions, half-court teamwork and decisions under advantage.'
-      })}
-      <aside class="note play-note">
-        <p><b>Coach first:</b> These are learning examples, not your team’s play calls. Ask the coach which actions the team uses before practising them in a game. If the coach teaches a different version, follow the coach’s version.</p>
-        <p>Practise slowly first, then add a defender or decision. Good spacing, communication and a safe reset matter more than memorising a sequence. The family has watched the linked videos; the coach should confirm which actions fit the team before game use.</p>
-      </aside>
-      ${moduleSection({
-        id: 'play-a',
-        title: 'A. Three core actions',
-        intro: 'A good starting set for a young point guard: pass and move, read a numbers advantage, and help the team restart play safely.',
-        actions: [
-          {
-            title: 'Pass-and-cut (give-and-go)',
-            setup: 'Start with a point guard at the top and a teammate on a wing. The point guard passes, then cuts toward open space and the basket.',
-            read: 'Did the defender turn their head or leave a lane? Is the cutter open for a return pass?',
-            next: 'Do not force the return pass through traffic. The cutter clears through; the receiver keeps spacing and the ball can be reversed.',
-            cue: 'Pass, move with purpose, show hands, then be ready again.',
-            video: { title: 'V-Cut Layup Drill — Coach Michael Collins', url: 'https://www.youtube.com/watch?v=QSzapEqhOaE' }
-          },
-          {
-            title: 'Two-on-one fast-break read',
-            setup: 'Two attackers move toward one defender with a coach or partner acting as the defender. Start at a controlled pace.',
-            read: 'If the defender commits to the ball-handler, pass to the teammate. If the defender protects the teammate, continue under control toward a balanced finish.',
-            next: 'If the defender stays between both attackers, slow down and keep possession; do not throw a risky pass.',
-            cue: 'Make the defender choose; keep your eyes up.',
-            video: { title: '2 ON 1 — Jr. NBA', url: 'https://www.youtube.com/watch?v=OE__BHUC8pw' }
-          },
-          {
-            title: 'Inbound: two safe outlets',
-            setup: 'Use the team’s coach-approved sideline or baseline inbound shape. The point guard gets free to receive; another teammate is the safety option.',
-            read: 'Is the first receiver clearly open? Is the safety outlet available if the pass is denied?',
-            next: 'If both options are covered, call for the team’s reset rather than forcing a pass. The inbounder follows the referee’s instructions and timing.',
-            cue: 'Show a target, meet the pass, secure it, then look up.',
-            video: { title: 'Basketball Inbounds Plays Playbook For Kids', url: 'https://www.youtube.com/watch?v=k1BT8vHRnlU' }
-          }
-        ]
-      })}
-      ${moduleSection({
-        id: 'play-b',
-        title: 'B. Half-court teamwork',
-        intro: 'Use these only if the coach teaches them to this team. Screening actions need adult instruction so players learn to stop, give the defender room and avoid contact.',
-        actions: [
-          {
-            title: 'Pass-and-screen-away',
-            setup: 'The point guard passes to a wing. A nearby teammate sets a stationary screen away from the ball, only in the coach’s taught position.',
-            read: 'Can the teammate use the screen to get open? Does the defence switch or stay with each player?',
-            next: 'If the receiver is not open, keep spacing and reverse the ball. Do not run into or move the screen into a defender.',
-            cue: 'Pass, screen still, then look for the next pass.'
-          },
-          {
-            title: 'Dribble hand-off',
-            setup: 'The point guard dribbles toward a teammate who approaches to receive a hand-off. Practise without defence first.',
-            read: 'Is the teammate close and ready? Is the defender taking away the hand-off or leaving a lane?',
-            next: 'If the exchange is crowded, keep the dribble under control and use the coach’s reset or pass to another teammate.',
-            cue: 'Slow down at the exchange; communicate and protect the ball.'
-          },
-          {
-            title: 'Pass, screen and re-space',
-            setup: 'A simple coach-led sequence: pass to a teammate, set a legal stationary screen, then move to open space.',
-            read: 'After the screen, is the screener open, or did the defence cover that option?',
-            next: 'Choose the open teammate or reverse the ball. No one should push, hold or force through contact.',
-            cue: 'A screen is a still position, not a moving block.'
-          }
-        ]
-      })}
-      ${moduleSection({
-        id: 'play-c',
-        title: 'C. Advantage-first decisions',
-        intro: 'These are small-sided decision games, not fixed plays. The point guard learns to notice space, help defenders and teammates, then choose.',
-        actions: [
-          {
-            title: 'Three-on-two transition',
-            setup: 'Three attackers move against two defenders. Keep the court space safe and suitable for the players.',
-            read: 'Where is the open lane? Which defender is helping? Can the ball move ahead safely?',
-            next: 'If no clear advantage appears, slow down, protect the ball and flow into the team’s half-court shape.',
-            cue: 'Run wide, see both defenders, pass ahead when it is safe.'
-          },
-          {
-            title: 'Drive-and-kick',
-            setup: 'The point guard attacks an open gap against light, controlled defence while teammates hold useful spacing.',
-            read: 'Has a defender stopped the drive? If so, which teammate did they leave open?',
-            next: 'If help does not come, continue only if there is a balanced, age-appropriate finish. If the lane closes, stop legally or pass out.',
-            cue: 'Attack space, not the defender; pass when help arrives.'
-          },
-          {
-            title: 'Keep or reset',
-            setup: 'Start with the ball near half court and a defender applying light pressure. Teammates offer safe passing lanes.',
-            read: 'Can the point guard advance safely? Is a teammate open? Is the team organised?',
-            next: 'If pressure closes the route, pass to safety and re-space. Avoid risky dribbles, trapped corners and rushed passes.',
-            cue: 'A safe reset is a good decision, not a failed play.'
-          }
-        ]
-      })}
+      ${pageHeader({ title: 'Point guard playbook' })}
+      <p class="note play-note"><b>Coach first:</b> these are learning examples, not your team’s play calls. If the coach teaches a different version, follow the coach.</p>
+      <div class="pp" data-play="${play.slug}">
+        <nav class="pp__picker" aria-label="Plays">${picker(play)}</nav>
+        <div class="pp__stage">
+          <p class="pp__caption" id="play-caption" aria-live="polite">${esc(play.steps[0].caption)}</p>
+          <div class="pp__steps">${play.steps
+            .map((_, n) => `<button class="btn pp__step" type="button" data-action="play-step" data-n="${n}" aria-pressed="${n === 0}">Step ${n + 1}</button>`)
+            .join('')}</div>
+          ${court(play)}
+          <p class="pp__key"><b>Red 1</b> is the point guard. X defends. Solid line: move. Dashed: pass. Dotted: dribble. Bar: screen.</p>
+        </div>
+        ${detail(play)}
+      </div>
       <section class="group" aria-labelledby="play-rules">
         <h2 class="rule rule--2" id="play-rules">Play under control</h2>
+        <p>Practise slowly first, then add a defender or decision. Good spacing, communication and a safe reset matter more than memorising a sequence.</p>
         <p>Keep balance, attack open space rather than a defender’s body, and do not push off, hold, block, trip or exaggerate contact. Defenders should move their feet and avoid reaching or illegal contact. The referee judges each situation.</p>
         <p class="play-source">Introductory reference: <a href="${rulebookUrl}" target="_blank" rel="noopener">Basketball NSW, Basketball Rules for Beginners (PDF)</a>. It introduces FIBA rules and is not a replacement for official rules; competition variations may apply. Follow the coach, referee and current competition rules.</p>
       </section>`
   };
+}
+
+/** A step button was pressed: move the players, redraw the arrows. */
+export function showStep(button) {
+  const box = button.closest('[data-play]');
+  const play = getPlay(box.dataset.play);
+  const n = Number(button.dataset.n);
+  const step = play.steps[n];
+  box.querySelectorAll('[data-player]').forEach((g) => { g.setAttribute('style', move(step.at[g.dataset.player])); });
+  box.querySelector('.court__ball').setAttribute('style', move(ballAt(step)));
+  box.querySelector('[data-arrows]').innerHTML = step.arrows.map(arrow).join('');
+  box.querySelector('.court').setAttribute('aria-label', describe(play, n));
+  box.querySelector('#play-caption').textContent = step.caption;
+  box.querySelectorAll('[data-action="play-step"]').forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
+}
+
+/**
+ * Called by the router after a navigation. On a narrow screen the court sits
+ * below the list, so bring the picked play into view.
+ */
+export function afterPlayPaint() {
+  const stage = document.querySelector('.pp__stage');
+  if (!stage || !window.matchMedia('(max-width: 47.99rem)').matches || window.location.hash.split('/').length < 4) return;
+  document.getElementById('play-name').focus({ preventScroll: true });
+  stage.scrollIntoView();
 }

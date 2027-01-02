@@ -30,7 +30,7 @@ const pillRgb = [pillMatch[1], pillMatch[2], pillMatch[3]].map(Number);
 const pillAlpha = Number(pillMatch[4]);
 const over = (base) => toHex(toRgb(base).map((v, i) => pillAlpha * pillRgb[i] + (1 - pillAlpha) * v));
 
-const need = ['text', 'muted', 'bg', 'surface', 'thumb', 'accent', 'on-accent', 'accent-text', 'accent-tint', 'border', 'focus', 'white', 'card-border', 'edge'];
+const need = ['text', 'muted', 'bg', 'surface', 'thumb', 'accent', 'on-accent', 'accent-text', 'accent-tint', 'border', 'focus', 'white', 'card-border', 'edge', 'court'];
 for (const n of need) if (!tok[n]) { console.error(`missing token ${n}`); process.exit(2); }
 tok['pill over white'] = over(tok.white);
 tok['pill over thumb'] = over(tok.thumb);
@@ -62,6 +62,9 @@ const PAIRS = [
   ['thumb', 'text', 4.5, 'Secondary text on the dark practice summary'],
   ['on-accent', 'accent-text', 4.5, 'Tick mark on a done practice drill'],
   // Non-text, 3
+  ['accent', 'court', 3, 'Point guard dot and pass arrows on the playbook court'],
+  ['text', 'court', 3, 'Teammate dots, move arrows and ball outline on the court'],
+  ['muted', 'court', 3, 'Defender ring on the court'],
   ['accent-tint', 'muted', 3, 'Practice progress fill on its track'],
   ['white', 'text', 3, 'Focus ring and button border on the dark practice cards'],
   ['border', 'bg', 3, 'Select border on the page; unfilled level bars'],

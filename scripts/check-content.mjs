@@ -11,7 +11,7 @@ import { join, dirname, extname } from 'node:path';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const c = await import(pathToFileURL(join(root, 'site/js/content.js')).href);
-const { drills, resources, skills, positions, zones, config, SETUPS, sessions } = c;
+const { drills, resources, skills, positions, zones, config, SETUPS, sessions, plays, playGroups } = c;
 
 let fails = 0;
 let checks = 0;
@@ -139,6 +139,19 @@ for (const s of sessions) {
   const usesHoop = s.steps.some((x) => x.drill && drills[x.drill].setup.includes('hoop'));
   ok(usesHoop === /a hoop/i.test(s.needs), `sessions.${s.slug}: "needs" names a hoop if and only if a drill needs one`);
   ok(s.steps.every((x) => !x.drill || !drills[x.drill].needs.some((n) => n.includes('Group') || n === 'Partner' || n === 'Two balls')), `sessions.${s.slug} can be done alone`);
+}
+
+// --- playbook
+ok(plays.length === 9 && new Set(plays.map((p) => p.slug)).size === 9, 'nine plays with unique slugs');
+for (const g of playGroups) ok(plays.filter((p) => p.group === g.id).length === 3, `${g.id} has three plays`);
+for (const p of plays) {
+  ok([p.name, p.setup, p.read, p.next, p.cue].every(nonEmpty), `plays.${p.slug}: every text is filled`);
+  const ids = Object.keys(p.steps[0].at);
+  ok(p.steps.length === 3 && ids.includes('1'), `plays.${p.slug}: three steps with a point guard`);
+  for (const s of p.steps) {
+    ok(eq(Object.keys(s.at), ids) && ids.includes(s.ball) && nonEmpty(s.caption), `plays.${p.slug}: every step places the same players and the ball`);
+    ok(s.arrows.every(([kind, from, to]) => ['move', 'pass', 'dribble', 'screen'].includes(kind) && (from[0] !== to[0] || from[1] !== to[1])), `plays.${p.slug}: arrows are valid`);
+  }
 }
 
 // --- forbidden strings in site/ (the list only ever grows)

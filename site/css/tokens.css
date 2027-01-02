@@ -47,6 +47,11 @@
      cannot resolve var()). */
   --color-focus: #CC0000;
 
+  /* Playbook court: its floor, its lines and the ball. */
+  --color-court: #FBE9CF;
+  --color-court-line: #A16207;
+  --color-ball: #EA7A1B;
+
   /* Type: no web fonts, so nothing is downloaded. */
   --font-body: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --text-body: 1.0625rem;         /* 17px */

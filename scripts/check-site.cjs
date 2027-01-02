@@ -137,8 +137,9 @@ const PROBE = {
 };
 
 const PRACTICE = ['#/practice', '#/practice/shooting', '#/practice/ball-skills', '#/practice/feet-and-defence', '#/practice/shooting/1', '#/practice/shooting/4'];
-const NOT_FOUND = ['#/practice/nope', '#/practice/shooting/99', '#/nope', '#/week', '#/drills/nope', '#/skills/nope', '#/positions/nope', '#/about'];
-const expectedTab = (hash) => (NOT_FOUND.includes(hash) ? null : hash === '#/positions/plays' ? 'plays' : hash.startsWith('#/practice') ? 'practice' : hash.startsWith('#/positions') ? 'positions' : 'drills');
+const PLAYS = ['#/positions/plays', '#/positions/plays/pass-and-screen-away', '#/positions/plays/keep-or-reset'];
+const NOT_FOUND = ['#/positions/plays/nope', '#/practice/nope', '#/practice/shooting/99', '#/nope', '#/week', '#/drills/nope', '#/skills/nope', '#/positions/nope', '#/about'];
+const expectedTab = (hash) => (NOT_FOUND.includes(hash) ? null : hash.startsWith('#/positions/plays') ? 'plays' : hash.startsWith('#/practice') ? 'practice' : hash.startsWith('#/positions') ? 'positions' : 'drills');
 
 async function setFilters(page, { skill, level, setup }) {
   if (skill !== undefined) await page.selectOption('#f-skill', skill);
@@ -172,7 +173,7 @@ const cards = (page) => page.locator('#find-list a.dcard').count();
   }
 
   const ROUTES = ['#/', '#/skills', ...GROUPS.map((g) => `#/skills/${g}`), ...DRILLS.map((d) => `#/drills/${d}`),
-    '#/positions', ...POS.map((p) => `#/positions/${p}`), '#/positions/zone', '#/positions/plays', ...PRACTICE, ...NOT_FOUND];
+    '#/positions', ...POS.map((p) => `#/positions/${p}`), '#/positions/zone', ...PLAYS, ...PRACTICE, ...NOT_FOUND];
   const isFind = (h) => h === '#/' || h === '#/skills' || (h.startsWith('#/skills/') && GROUPS.includes(h.slice(9)));
 
   // ---- Per-route checks at 390 and 320 (fresh context per route and width)
@@ -853,18 +854,32 @@ const cards = (page) => page.locator('#find-list a.dcard').count();
     await open(page, '#/positions/point-guard');
     await page.click('a[href="#/positions/plays"]');
     await page.waitForSelector('#play-a');
-    const result = await page.evaluate(() => ({
+    const result = await page.evaluate(async () => ({
       title: document.querySelector('h1').textContent,
       tab: document.querySelector('[data-tab][aria-current="page"]').dataset.tab,
-      modules: ['play-a', 'play-b', 'play-c'].map((id) => document.getElementById(id)?.closest('section').querySelectorAll('.play-card').length),
+      modules: ['play-a', 'play-b', 'play-c'].map((id) => document.getElementById(id)?.closest('section').querySelectorAll('.pp__pick').length),
       rulebook: [...document.querySelectorAll('.play-source a')].some((a) => a.href.includes('BNSW-Basketball-Rules-for-Beginners.pdf')),
       coachNote: document.querySelector('.play-note')?.textContent.includes('Coach first'),
-      candidateLinks: [...document.querySelectorAll('.play-card__video a')].map((a) => ({ href: a.href, rel: a.rel, note: a.parentElement.textContent.includes('Marked watched by the family') }))
+      slugs: (await import('./js/content.js')).plays.map((p) => p.slug)
     }));
     ok(result.title === 'Point guard playbook' && result.tab === 'plays', 'Point guard playbook route keeps Plays current');
     ok(JSON.stringify(result.modules) === JSON.stringify([3, 3, 3]), `Playbook has all three A, B and C modules (${result.modules})`);
     ok(result.rulebook && result.coachNote, 'Playbook cites the supplied rules and labels actions coach-approved');
-    ok(result.candidateLinks.length === 3 && result.candidateLinks.every((a) => a.rel.includes('noopener') && a.note), 'Three external videos are marked watched by the family; coach approval is still required for game use');
+    const videos = [];
+    const state = () => page.evaluate(() => ({
+      caption: document.getElementById('play-caption').textContent,
+      at: [...document.querySelectorAll('[data-player], .court__ball')].map((g) => g.getAttribute('style')).join('|'),
+      pressed: [...document.querySelectorAll('[data-action="play-step"]')].map((b) => b.getAttribute('aria-pressed')).join()
+    }));
+    for (const slug of result.slugs) {
+      await page.click(`a.pp__pick[href="#/positions/plays/${slug}"]`);
+      await page.waitForSelector(`.pp[data-play="${slug}"]`);
+      const seen = [await state()];
+      for (const n of [1, 2]) { await page.click(`[data-action="play-step"][data-n="${n}"]`); seen.push(await state()); }
+      ok(new Set(seen.map((x) => x.caption)).size === 3 && new Set(seen.map((x) => x.at)).size === 3 && seen[2].pressed === 'false,false,true', `Play ${slug}: each step changes the words and the court`);
+      videos.push(...await page.evaluate(() => [...document.querySelectorAll('.pp__video')].map((v) => ({ rel: v.querySelector('a').rel, note: v.textContent.includes('Marked watched by the family') }))));
+    }
+    ok(videos.length === 3 && videos.every((a) => a.rel.includes('noopener') && a.note), 'Three external videos are marked watched by the family; coach approval is still required for game use');
     await s.context.close();
   }
   {

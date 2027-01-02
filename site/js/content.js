@@ -694,3 +694,153 @@ export const getResource = (key) => (Object.hasOwn(resources, key) ? resources[k
 export const getSkill = (slug) => skills.find((s) => s.slug === slug) || null;
 export const getPosition = (slug) => positions.find((p) => p.slug === slug) || null;
 export const getSession = (slug) => sessions.find((s) => s.slug === slug) || null;
+
+/* --- Point-guard playbook ---------------------------------------------------
+   Each play has three steps. A step places the players on a 500 x 470 half
+   court (basket at the top). "1" is the point guard; "X" and "Y" defend.
+   arrows are [kind, from, to]: move, pass, dribble or screen. */
+export const playGroups = [
+  { id: 'play-a', title: 'A. Three core actions', intro: 'A good starting set for a young point guard: pass and move, read a numbers advantage, and help the team restart play safely.' },
+  { id: 'play-b', title: 'B. Half-court teamwork', intro: 'Use these only if the coach teaches them to this team. Screening actions need adult instruction so players learn to stop, give the defender room and avoid contact.' },
+  { id: 'play-c', title: 'C. Advantage-first decisions', intro: 'These are small-sided decision games, not fixed plays. The point guard learns to notice space, help defenders and teammates, then choose.' }
+];
+
+export const plays = [
+  {
+    slug: 'pass-and-cut',
+    group: 'play-a',
+    name: 'Pass-and-cut (give-and-go)',
+    setup: 'Start with a point guard at the top and a teammate on a wing. The point guard passes, then cuts toward open space and the basket.',
+    read: 'Did the defender turn their head or leave a lane? Is the cutter open for a return pass?',
+    next: 'Do not force the return pass through traffic. The cutter clears through; the receiver keeps spacing and the ball can be reversed.',
+    cue: 'Pass, move with purpose, show hands, then be ready again.',
+    video: { title: 'V-Cut Layup Drill — Coach Michael Collins', url: 'https://www.youtube.com/watch?v=QSzapEqhOaE' },
+    steps: [
+      { caption: 'Pass to the wing.', at: { '1': [250, 370], '2': [420, 250] }, ball: '1', arrows: [['pass', [250, 370], [420, 250]]] },
+      { caption: 'Cut to open space and the basket.', at: { '1': [270, 130], '2': [420, 250] }, ball: '2', arrows: [['move', [250, 370], [270, 130]]] },
+      { caption: 'Open? Take the return pass.', at: { '1': [270, 130], '2': [420, 250] }, ball: '1', arrows: [['pass', [420, 250], [270, 130]]] }
+    ]
+  },
+  {
+    slug: 'two-on-one-fast-break-read',
+    group: 'play-a',
+    name: 'Two-on-one fast-break read',
+    setup: 'Two attackers move toward one defender with a coach or partner acting as the defender. Start at a controlled pace.',
+    read: 'If the defender commits to the ball-handler, pass to the teammate. If the defender protects the teammate, continue under control toward a balanced finish.',
+    next: 'If the defender stays between both attackers, slow down and keep possession; do not throw a risky pass.',
+    cue: 'Make the defender choose; keep your eyes up.',
+    video: { title: '2 ON 1 — Jr. NBA', url: 'https://www.youtube.com/watch?v=OE__BHUC8pw' },
+    steps: [
+      { caption: 'Two attackers, one defender.', at: { '1': [170, 390], '2': [340, 390], X: [250, 210] }, ball: '1', arrows: [] },
+      { caption: 'The defender commits to the ball.', at: { '1': [190, 300], '2': [340, 230], X: [205, 250] }, ball: '1', arrows: [['move', [170, 390], [190, 300]], ['move', [340, 390], [340, 230]]] },
+      { caption: 'Pass to your teammate.', at: { '1': [190, 300], '2': [300, 100], X: [205, 250] }, ball: '2', arrows: [['pass', [190, 300], [340, 230]], ['move', [340, 230], [300, 100]]] }
+    ]
+  },
+  {
+    slug: 'inbound-two-safe-outlets',
+    group: 'play-a',
+    name: 'Inbound: two safe outlets',
+    setup: 'Use the team’s coach-approved sideline or baseline inbound shape. The point guard gets free to receive; another teammate is the safety option.',
+    read: 'Is the first receiver clearly open? Is the safety outlet available if the pass is denied?',
+    next: 'If both options are covered, call for the team’s reset rather than forcing a pass. The inbounder follows the referee’s instructions and timing.',
+    cue: 'Show a target, meet the pass, secure it, then look up.',
+    video: { title: 'Basketball Inbounds Plays Playbook For Kids', url: 'https://www.youtube.com/watch?v=k1BT8vHRnlU' },
+    steps: [
+      { caption: 'Line up behind the line.', at: { '1': [180, 180], '2': [150, 26], '3': [300, 200] }, ball: '2', arrows: [] },
+      { caption: 'Point guard gets free. Teammate is the safety.', at: { '1': [80, 140], '2': [150, 26], '3': [280, 280] }, ball: '2', arrows: [['move', [180, 180], [80, 140]], ['move', [300, 200], [280, 280]]] },
+      { caption: 'Pass to the open one.', at: { '1': [80, 140], '2': [150, 26], '3': [280, 280] }, ball: '1', arrows: [['pass', [150, 26], [80, 140]]] }
+    ]
+  },
+  {
+    slug: 'pass-and-screen-away',
+    group: 'play-b',
+    name: 'Pass-and-screen-away',
+    setup: 'The point guard passes to a wing. A nearby teammate sets a stationary screen away from the ball, only in the coach’s taught position.',
+    read: 'Can the teammate use the screen to get open? Does the defence switch or stay with each player?',
+    next: 'If the receiver is not open, keep spacing and reverse the ball. Do not run into or move the screen into a defender.',
+    cue: 'Pass, screen still, then look for the next pass.',
+    video: null,
+    steps: [
+      { caption: 'Pass to the wing.', at: { '1': [250, 370], '2': [420, 250], '3': [175, 250], '4': [70, 130] }, ball: '1', arrows: [['pass', [250, 370], [420, 250]]] },
+      { caption: 'A teammate sets a still screen away from the ball.', at: { '1': [250, 370], '2': [420, 250], '3': [115, 195], '4': [70, 130] }, ball: '2', arrows: [['screen', [175, 250], [115, 195]]] },
+      { caption: 'The screen frees a player. Find them.', at: { '1': [250, 370], '2': [420, 250], '3': [115, 195], '4': [215, 185] }, ball: '4', arrows: [['move', [70, 130], [215, 185]], ['pass', [420, 250], [215, 185]]] }
+    ]
+  },
+  {
+    slug: 'dribble-hand-off',
+    group: 'play-b',
+    name: 'Dribble hand-off',
+    setup: 'The point guard dribbles toward a teammate who approaches to receive a hand-off. Practise without defence first.',
+    read: 'Is the teammate close and ready? Is the defender taking away the hand-off or leaving a lane?',
+    next: 'If the exchange is crowded, keep the dribble under control and use the coach’s reset or pass to another teammate.',
+    cue: 'Slow down at the exchange; communicate and protect the ball.',
+    video: null,
+    steps: [
+      { caption: 'Dribble toward your teammate.', at: { '1': [250, 370], '2': [430, 230] }, ball: '1', arrows: [] },
+      { caption: 'Hand it off, close and slow.', at: { '1': [335, 320], '2': [375, 285] }, ball: '1', arrows: [['dribble', [250, 370], [335, 320]], ['move', [430, 230], [375, 285]]] },
+      { caption: 'They attack. You move to space.', at: { '1': [430, 300], '2': [290, 150] }, ball: '2', arrows: [['dribble', [375, 285], [290, 150]], ['move', [335, 320], [430, 300]]] }
+    ]
+  },
+  {
+    slug: 'pass-screen-and-re-space',
+    group: 'play-b',
+    name: 'Pass, screen and re-space',
+    setup: 'A simple coach-led sequence: pass to a teammate, set a legal stationary screen, then move to open space.',
+    read: 'After the screen, is the screener open, or did the defence cover that option?',
+    next: 'Choose the open teammate or reverse the ball. No one should push, hold or force through contact.',
+    cue: 'A screen is a still position, not a moving block.',
+    video: null,
+    steps: [
+      { caption: 'Pass to a teammate.', at: { '1': [250, 370], '2': [420, 250], '3': [80, 250] }, ball: '1', arrows: [['pass', [250, 370], [420, 250]]] },
+      { caption: 'Set a legal, still screen.', at: { '1': [125, 265], '2': [420, 250], '3': [80, 250] }, ball: '2', arrows: [['screen', [250, 370], [125, 265]]] },
+      { caption: 'Then move to open space.', at: { '1': [60, 90], '2': [420, 250], '3': [230, 200] }, ball: '2', arrows: [['move', [80, 250], [230, 200]], ['move', [125, 265], [60, 90]]] }
+    ]
+  },
+  {
+    slug: 'three-on-two-transition',
+    group: 'play-c',
+    name: 'Three-on-two transition',
+    setup: 'Three attackers move against two defenders. Keep the court space safe and suitable for the players.',
+    read: 'Where is the open lane? Which defender is helping? Can the ball move ahead safely?',
+    next: 'If no clear advantage appears, slow down, protect the ball and flow into the team’s half-court shape.',
+    cue: 'Run wide, see both defenders, pass ahead when it is safe.',
+    video: null,
+    steps: [
+      { caption: 'Three attackers, two defenders.', at: { '1': [250, 420], '2': [90, 400], '3': [410, 400], X: [250, 240], Y: [250, 130] }, ball: '1', arrows: [] },
+      { caption: 'Run wide and look at both defenders.', at: { '1': [250, 320], '2': [65, 220], '3': [435, 220], X: [250, 270], Y: [250, 130] }, ball: '1', arrows: [['move', [90, 400], [65, 220]], ['move', [410, 400], [435, 220]], ['dribble', [250, 420], [250, 320]]] },
+      { caption: 'Pass ahead when it is safe.', at: { '1': [250, 320], '2': [65, 220], '3': [390, 170], X: [300, 240], Y: [310, 130] }, ball: '3', arrows: [['pass', [250, 320], [390, 170]]] }
+    ]
+  },
+  {
+    slug: 'drive-and-kick',
+    group: 'play-c',
+    name: 'Drive-and-kick',
+    setup: 'The point guard attacks an open gap against light, controlled defence while teammates hold useful spacing.',
+    read: 'Has a defender stopped the drive? If so, which teammate did they leave open?',
+    next: 'If help does not come, continue only if there is a balanced, age-appropriate finish. If the lane closes, stop legally or pass out.',
+    cue: 'Attack space, not the defender; pass when help arrives.',
+    video: null,
+    steps: [
+      { caption: 'Give your teammates room.', at: { '1': [250, 370], '2': [450, 90], '3': [80, 250], X: [250, 310], Y: [400, 100] }, ball: '1', arrows: [] },
+      { caption: 'Drive the gap. Help comes.', at: { '1': [280, 190], '2': [450, 90], '3': [80, 250], X: [270, 260], Y: [330, 140] }, ball: '1', arrows: [['dribble', [250, 370], [280, 190]]] },
+      { caption: 'Pass out to the player they left.', at: { '1': [280, 190], '2': [450, 90], '3': [80, 250], X: [270, 260], Y: [330, 140] }, ball: '2', arrows: [['pass', [280, 190], [450, 90]]] }
+    ]
+  },
+  {
+    slug: 'keep-or-reset',
+    group: 'play-c',
+    name: 'Keep or reset',
+    setup: 'Start with the ball near half court and a defender applying light pressure. Teammates offer safe passing lanes.',
+    read: 'Can the point guard advance safely? Is a teammate open? Is the team organised?',
+    next: 'If pressure closes the route, pass to safety and re-space. Avoid risky dribbles, trapped corners and rushed passes.',
+    cue: 'A safe reset is a good decision, not a failed play.',
+    video: null,
+    steps: [
+      { caption: 'Light pressure near half court.', at: { '1': [250, 440], '2': [80, 320], '3': [420, 320], X: [250, 385] }, ball: '1', arrows: [] },
+      { caption: 'The way forward closes.', at: { '1': [250, 440], '2': [80, 320], '3': [420, 320], X: [250, 405] }, ball: '1', arrows: [] },
+      { caption: 'Pass to safety, then re-space.', at: { '1': [150, 330], '2': [80, 200], '3': [420, 320], X: [260, 390] }, ball: '3', arrows: [['pass', [250, 440], [420, 320]], ['move', [250, 440], [150, 330]]] }
+    ]
+  }
+];
+
+export const getPlay = (slug) => plays.find((p) => p.slug === slug) || null;
